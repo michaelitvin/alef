@@ -31,7 +31,7 @@ export default function ClockSettings({ goTo }: SectionProps) {
     <div data-clock-settings>
       <h3>Languages</h3>
       {(['he', 'en'] as Lang[]).map((l) => (
-        <label key={l} style={{ display: 'block', fontSize: 18 }}>
+        <label key={l} style={{ display: 'block' }}>
           <input type="checkbox" aria-label={LANG_LABEL[l]} checked={s.settings.langs.includes(l)} onChange={() => toggleLang(l)} /> {LANG_LABEL[l]}
         </label>
       ))}
