@@ -27,41 +27,45 @@ export function TowerHistory({ goTo }: Pick<SectionProps, 'goTo'>) {
   const d = useProgressStore((p) => p.tower)
   const byMark = d?.byMark ?? {}
   const rows = [...TOWER_MARKS].filter((m) => byMark[m.id]).sort((a, b) => misses(byMark[b.id]) - misses(byMark[a.id]))
-  const head = (first: string) => <thead><tr><th style={{ textAlign: 'left' }}>{first}</th>{COLS.map((c) => <th key={c.key}>{c.label}</th>)}</tr></thead>
+  const head = (first: string) => <thead><tr><th style={{ textAlign: 'left' }}>{first}</th>{COLS.map((c) => <th key={c.key} className="num">{c.label}</th>)}</tr></thead>
   return (
     <div data-tower>
       <h3>Tower (history)</h3>
-      <p>
+      <dl className="pa-facts">
+        <div><dt>Sessions</dt><dd data-tower-sessions>{d?.sessions ?? 0}</dd></div>
+        <div><dt>Minutes</dt><dd data-tower-minutes>{Math.round((d?.roundsMs ?? 0) / 60000)}</dd></div>
+        <div><dt>Best score</dt><dd data-tower-best>{d?.bestScore ?? 0}</dd></div>
+        <div><dt>Best wave</dt><dd data-tower-wave>{d?.bestWave ?? 0}</dd></div>
+      </dl>
+      <p className="pa-hint">
         The first duel became the tower, the first minigame of the run; its points and its own records stopped there. Its
-        right answers were added to his stars and coins once. Sessions: <span data-tower-sessions>{d?.sessions ?? 0}</span>.
-        Minutes: <span data-tower-minutes>{Math.round((d?.roundsMs ?? 0) / 60000)}</span>.
-        Best score: <span data-tower-best>{d?.bestScore ?? 0}</span>. Best wave: <span data-tower-wave>{d?.bestWave ?? 0}</span>.
+        right answers were added to his stars and coins once.
       </p>
       {rows.length > 0 && <>
-        <div className="pa-wide"><table data-tower-marks style={{ borderCollapse: 'collapse' }}>
+        <div className="pa-wide"><table data-tower-marks>
           {head('Mark (most misses first)')}
           <tbody>
             {rows.map((m) => (
               <tr key={m.id} data-tower-mark={m.id}>
                 <td>{m.name}</td>
-                {COLS.map((c) => <td key={c.key} data-col={col(c.key)}>{cell(byMark[m.id], c.key)}</td>)}
+                {COLS.map((c) => <td key={c.key} className="num" data-col={col(c.key)}>{cell(byMark[m.id], c.key)}</td>)}
               </tr>
             ))}
           </tbody>
         </table></div>
-        <div className="pa-wide"><table data-tower-types style={{ borderCollapse: 'collapse', marginTop: 12 }}>
+        <div className="pa-wide"><table data-tower-types style={{ marginTop: 12 }}>
           {head('Screen')}
           <tbody>
             {(['A', 'B', 'C'] as const).map((k) => (
               <tr key={k} data-tower-type={k}>
                 <td>{TYPE_NAMES[k]}</td>
-                {COLS.map((c) => <td key={c.key} data-col={col(c.key)}>{cell(d?.byType?.[k], c.key)}</td>)}
+                {COLS.map((c) => <td key={c.key} className="num" data-col={col(c.key)}>{cell(d?.byType?.[k], c.key)}</td>)}
               </tr>
             ))}
           </tbody>
         </table></div>
       </>}
-      <p>
+      <p className="pa-hint">
         Its old event log is kept as it is: export it in{' '}
         <button type="button" data-goto-data onClick={() => goTo('data')}>Data</button> as “Tower (history)”. The tower’s
         events now go to Spell Quest’s log, marked <code>via: tower</code>.

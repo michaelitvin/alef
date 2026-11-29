@@ -49,8 +49,8 @@ describe('the Data section', () => {
   it('one file for the open game, the last 30 days by default: alef-telemetry-<games>-<date>.json, one part per log', async () => {
     put('alef-clock-telemetry', [{ t: NOW - 40 * DAY, s: 'a', run: 1, e: 'old', g: 'clock' }, { t: NOW - DAY, s: 'b', run: 2, e: 'new', g: 'clock' }])
     const { container } = render(<DataSection game="clock" />)
-    expect(container.querySelector('[data-log="alef-clock-telemetry"] [data-log-count]')!.textContent).toBe('2 events')
-    expect(container.querySelector('[data-log="alef-clock-telemetry"] [data-log-recent]')!.textContent).toBe('1 in the last 30 days')
+    expect(container.querySelector('[data-log="alef-clock-telemetry"] [data-log-count]')!.textContent).toBe('2')
+    expect(container.querySelector('[data-log="alef-clock-telemetry"] [data-log-recent]')!.textContent).toBe('1')
     const f = await downloaded(container)
     expect(f.name).toBe('alef-telemetry-clock-2026-11-16.json')
     expect(f.doc.v).toBe(2)
@@ -86,7 +86,7 @@ describe('the Data section', () => {
     live.track('round', { target: 'bet' }) // not flushed yet
     expect(localStorage.getItem('alef-spellquest-he-telemetry')).toBeNull()
     const { container } = render(<DataSection game="spellquest-he" live={live} />)
-    expect(container.querySelector('[data-log="alef-spellquest-he-telemetry"] [data-log-count]')!.textContent).toBe('1 events')
+    expect(container.querySelector('[data-log="alef-spellquest-he-telemetry"] [data-log-count]')!.textContent).toBe('1')
     const f = await downloaded(container)
     expect(f.doc.games[0]!.events).toEqual([expect.objectContaining({ e: 'round', target: 'bet', g: 'spellquest-he' })])
     live.clear()
@@ -113,7 +113,7 @@ describe('the Data section', () => {
     const { container } = render(<DataSection game="spellquest-he" live={live} />)
     fireEvent.click(container.querySelector('[data-log="alef-spellquest-he-telemetry"] [data-log-clear]')!)
     expect(readLog('alef-spellquest-he-telemetry')).toEqual([])
-    expect(container.querySelector('[data-log="alef-spellquest-he-telemetry"] [data-log-count]')!.textContent).toBe('0 events')
+    expect(container.querySelector('[data-log="alef-spellquest-he-telemetry"] [data-log-count]')!.textContent).toBe('0')
     live.track('round', { n: 3 })
     live.flush()
     expect(JSON.parse(localStorage.getItem('alef-spellquest-he-telemetry')!).events.map((e: { n: number }) => e.n)).toEqual([3])
@@ -129,7 +129,7 @@ describe('the Data section', () => {
     confirm.mockReturnValue(true)
     fireEvent.click(btn)
     expect(localStorage.getItem('alef-clock-telemetry')).toBeNull()
-    expect(container.querySelector('[data-log="alef-clock-telemetry"] [data-log-count]')!.textContent).toBe('0 events')
+    expect(container.querySelector('[data-log="alef-clock-telemetry"] [data-log-count]')!.textContent).toBe('0')
   })
 
   describe('a log of sealed chunks', () => {
@@ -144,8 +144,8 @@ describe('the Data section', () => {
       const keys = [seal(a), seal(b)]
       localStorage.setItem(KEY, openJson(c, keys))
       const { container } = render(<DataSection game="clock" />)
-      expect(container.querySelector(`[data-log="${KEY}"] [data-log-count]`)!.textContent).toBe('5 events')
-      expect(container.querySelector(`[data-log="${KEY}"] [data-log-recent]`)!.textContent).toBe('2 in the last 30 days')
+      expect(container.querySelector(`[data-log="${KEY}"] [data-log-count]`)!.textContent).toBe('5')
+      expect(container.querySelector(`[data-log="${KEY}"] [data-log-recent]`)!.textContent).toBe('2')
       fireEvent.click(container.querySelector('[data-period="all"]')!)
       const chunked = (await downloaded(container)).doc
       localStorage.clear()
@@ -163,7 +163,7 @@ describe('the Data section', () => {
       localStorage.setItem(KEY, openJson([ev('c', NOW)], [old]))
       const { container } = render(<DataSection game="clock" />)
       expect(container.querySelector(`[data-log="${KEY}"] [data-log-unreadable]`)).toBeNull()
-      expect(container.querySelector(`[data-log="${KEY}"] [data-log-count]`)!.textContent).toBe('3 events')
+      expect(container.querySelector(`[data-log="${KEY}"] [data-log-count]`)!.textContent).toBe('3')
     })
 
     it('shows the older days a roll-up summarizes, and exports them only for a period before the raw events', async () => {
@@ -199,7 +199,7 @@ describe('the Data section', () => {
       const { container } = render(<DataSection game="clock" />)
       expect(container.querySelector('[data-storage]')!.textContent).toMatch(/of 800k chars/)
       expect(container.querySelector('[data-storage-persisted]')!.textContent).toBe('not known')
-      expect(container.querySelector('[data-log="alef-tower-history-telemetry"] [data-log-size]')!.textContent).toBe(`${((HISTORY.length + 19) / 1000).toFixed(1)}k chars`)
+      expect(container.querySelector('[data-log="alef-tower-history-telemetry"] [data-log-size]')!.textContent).toBe(`${((HISTORY.length + 19) / 1000).toFixed(1)}k`)
     })
   })
 })

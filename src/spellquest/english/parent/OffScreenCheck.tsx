@@ -23,7 +23,7 @@ export default function OffScreenCheck() {
   return (
     <div data-offscreen-check>
       <h3>Off-screen reading check</h3>
-      <p>
+      <p className="pa-hint">
         Show him the words of his last run, one at a time, and ask him to read each aloud. Tap ✓ when he reads it, ✗ when
         he does not. Optional: the game does not need it.
       </p>

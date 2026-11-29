@@ -18,16 +18,16 @@ function Table({ title, words, tally }: { title: string; words: EnWord[]; tally:
     <div data-words-table={title}>
       <h4>{title}</h4>
       {rows.length === 0 ? <p>None yet.</p> : (
-        <table>
-          <thead><tr><th>Word</th><th>Stage</th><th>Alone</th><th>With the hint</th><th>Wrong</th></tr></thead>
+        <div className="pa-wide"><table>
+          <thead><tr><th>Word</th><th className="num">Stage</th><th className="num">Alone</th><th className="num">With the hint</th><th className="num">Wrong</th></tr></thead>
           <tbody>
             {rows.map(({ w, t }) => (
               <tr key={w.id} data-word={w.id}>
-                <td>{w.text}</td><td>{w.stage}</td><td data-n="right">{rightOf(t)}</td><td data-n="helped">{t?.helped ?? 0}</td><td data-n="wrong">{t?.wrong ?? 0}</td>
+                <td>{w.text}</td><td className="num">{w.stage}</td><td className="num" data-n="right">{rightOf(t)}</td><td className="num" data-n="helped">{t?.helped ?? 0}</td><td className="num" data-n="wrong">{t?.wrong ?? 0}</td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </div>
   )
@@ -41,7 +41,7 @@ export default function Words() {
   return (
     <div data-spellquest-en-words>
       <h3>Words</h3>
-      <p>“Alone” counts the answers he gave without the hint; “with the hint” the ones after it blended the word.</p>
+      <p className="pa-hint">“Alone” counts the answers he gave without the hint; “with the hint” the ones after it blended the word.</p>
       <Table title="Words" words={real} tally={tally} />
       <Table title="Nonsense words" words={WORDS.filter((w) => w.kind === 'nonsense')} tally={tally} />
     </div>

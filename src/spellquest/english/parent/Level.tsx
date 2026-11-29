@@ -34,14 +34,18 @@ export default function Level() {
   return (
     <div data-spellquest-en-level>
       <h3>Level</h3>
-      <p data-level-found>
+      <p className="pa-lead" data-level-found>
         {done ? `Placement found level ${done.level}, after ${done.answers} answers${date ? ` on ${date}` : ''}.` : 'He has not been placed yet.'}
       </p>
-      <p>
+      <dl className="pa-facts" data-stage-facts>
+        <div><dt>Stage</dt><dd>{stage}</dd></div>
+        {done && <div><dt>Placement level</dt><dd>{done.level}</dd></div>}
+      </dl>
+      <div className="pa-block">
         <button type="button" data-placement-again disabled={placement.requested} onClick={again}>Run the placement again</button>
         {placement.requested && <span data-placement-due> The next run starts with the placement.</span>}
-      </p>
-      <p>
+      </div>
+      <div className="pa-block">
         <label>
           Start stage{' '}
           <select data-start-stage value={chosen} onChange={(e) => setPick(Number(e.target.value))}>
@@ -49,8 +53,8 @@ export default function Level() {
           </select>
         </label>{' '}
         <button type="button" data-set-stage disabled={chosen === stage} onClick={start}>Start at stage {chosen}</button>
-      </p>
-      <p>He is at stage {stage}. A stage he has left keeps its open stations and ratings.</p>
+        <p className="pa-hint">A stage he has left keeps its open stations and ratings.</p>
+      </div>
     </div>
   )
 }

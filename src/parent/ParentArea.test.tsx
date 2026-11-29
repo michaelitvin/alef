@@ -50,12 +50,18 @@ describe('the parent area', () => {
     const set = Storage.prototype.setItem
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) { writes.push(k); set.call(this, k, v) })
     const { container } = render(<ParentArea game="clock" onClose={() => {}} />)
-    const line = (g: string) => container.querySelector(`[data-progress-game="${g}"] [data-summary]`)!.textContent
-    expect(line('spellquest-he')).toBe('Stage 2 · runs 4 · best run 9 · crystals 1')
-    expect(line('clock')).toBe('Level 3 · rounds 20 · gears 5 · workdays 2 · best streak 6')
+    // the summary's facts read back as the line they came from
+    const line = (g: string) => {
+      const el = container.querySelector(`[data-progress-game="${g}"] [data-summary]`)!
+      const facts = [...el.querySelectorAll(':scope > div')]
+      return facts.length ? facts.map((f) => [f.querySelector('dt')?.textContent, f.querySelector('dd')!.textContent].filter(Boolean).join(' ')).join(' · ') : el.textContent
+    }
+    expect(line('spellquest-he')).toBe('Stage 2 · Runs 4 · Best run 9 · Crystals 1')
+    expect(line('clock')).toBe('Level 3 · Rounds 20 · Gears 5 · Workdays 2 · Best streak 6')
     expect(line('lessons')).toBe('Not played yet.')
-    expect(container.querySelector('[data-progress-game="clock"] [data-mixups]')!.textContent).toBe('3:15 → 3:45: 2')
-    expect(container.querySelector('[data-progress-game="spellquest-he"] [data-mixups] li')!.textContent).toMatch(/→ .*: 3$/)
+    const cells = (g: string) => [...container.querySelectorAll(`[data-progress-game="${g}"] [data-mixups] tbody td`)].map((td) => td.textContent)
+    expect(cells('clock')).toEqual(['3:15', '3:45', '2'])
+    expect(cells('spellquest-he')[2]).toBe('3')
     await screen.findByText(/Hebrew: mix print and cursive/, {}, LAZY)
     expect(writes.filter((k) => k === 'alef-spellquest-he' || k === 'alef-progress')).toEqual([])
   })
@@ -134,7 +140,7 @@ describe('the parent area', () => {
   it('data: each log\'s event count', () => {
     localStorage.setItem('alef-clock-telemetry', JSON.stringify({ v: 1, events: [{ t: 1, s: 'a', run: 0, e: 'x' }, { t: 2, s: 'a', run: 0, e: 'y' }] }))
     const { container } = render(<ParentArea game="clock" onClose={() => {}} />)
-    expect(container.querySelector('[data-log="alef-clock-telemetry"] [data-log-count]')!.textContent).toBe('2 events')
+    expect(container.querySelector('[data-log="alef-clock-telemetry"] [data-log-count]')!.textContent).toBe('2')
     expect(container.querySelector('[data-log="alef-tower-history-telemetry"]')).not.toBeNull()
   })
 

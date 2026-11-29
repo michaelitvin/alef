@@ -51,7 +51,7 @@ export default function Units() {
           })}
         </p>
       ))}
-      <p><small>Green: knows. Yellow: learning now. Grey: not seen yet.</small></p>
+      <p className="pa-hint">Green: knows. Yellow: learning now. Grey: not seen yet.</p>
       {shown && (
         <div data-unit-detail={shown.id}>
           <strong>{shown.text}</strong> ({LABEL[unitState(t)]}): right <span data-n="right">{rightOf(t)}</span>, wrong{' '}

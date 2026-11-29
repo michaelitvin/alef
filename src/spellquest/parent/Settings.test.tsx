@@ -94,7 +94,7 @@ describe('Spell Quest\'s section in the parent area', () => {
     const { container } = section()
     expect(container.querySelector('[data-pace]')!.textContent).toMatch(/0\.85/)
     // the rule as the flight applies it (flightPace): a catch 1% faster, a mistake 4% slower
-    const text = container.querySelector('[data-pace]')!.parentElement!.textContent!
+    const text = container.querySelector('[data-pace]')!.closest('dl')!.nextElementSibling!.textContent!
     expect(text).toMatch(/a mistake 4% slower/)
     expect(flightPace(1, 'miss')).toBeCloseTo(1.04)
     expect(flightPace(1, 'catch')).toBeCloseTo(0.99)

@@ -22,7 +22,7 @@ describe('a new game\'s log in the Data section', () => {
     Object.assign(URL, { createObjectURL: (b: Blob) => { blob = b; return 'blob:x' }, revokeObjectURL: () => {} })
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     const { container } = render(<DataSection game="spellquest-he" />)
-    expect(container.querySelector('[data-log="alef-spacecat-telemetry"] [data-log-count]')!.textContent).toBe('1 events')
+    expect(container.querySelector('[data-log="alef-spacecat-telemetry"] [data-log-count]')!.textContent).toBe('1')
     fireEvent.click(container.querySelector('[data-telemetry-download]')!)
     const doc = JSON.parse(await blob!.text())
     expect(doc.games[0]).toMatchObject({ key: 'alef-spacecat-telemetry', events: [expect.objectContaining({ g: 'spacecat', e: 'answer' })] })

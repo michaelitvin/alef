@@ -43,23 +43,32 @@ export default function ClockSettings({ goTo }: SectionProps) {
         <input type="checkbox" checked={s.settings.enCapsMix} onChange={(e) => setSettings({ enCapsMix: e.target.checked })} /> English: mix small letters and CAPITALS
       </label>
       <h3>Progress</h3>
-      <p data-clock-progress>Level {s.progress.level} (recent new-time answers: {s.progress.newAnswers || '—'}, set rounds: {s.progress.newSetAnswers || '—'}) · rounds {s.roundNo} · gears {s.gears} · workdays {s.workdays} · best streak {s.bestStreak}</p>
-      <div className="pa-wide"><table data-clock-features style={{ borderCollapse: 'collapse' }}>
-        <thead><tr><th align="left">Feature</th><th>Seen</th><th>Wrong</th><th>Recent</th><th>Predicted miss</th></tr></thead>
+      <dl className="pa-facts" data-clock-progress>
+        <div><dt>Level</dt><dd>{s.progress.level}<small> recent new-time answers: {s.progress.newAnswers || '—'}, set rounds: {s.progress.newSetAnswers || '—'}</small></dd></div>
+        <div><dt>Rounds</dt><dd>{s.roundNo}</dd></div>
+        <div><dt>Gears</dt><dd>{s.gears}</dd></div>
+        <div><dt>Workdays</dt><dd>{s.workdays}</dd></div>
+        <div><dt>Best streak</dt><dd>{s.bestStreak}</dd></div>
+      </dl>
+      <div className="pa-wide"><table data-clock-features>
+        <thead><tr><th>Feature</th><th className="num">Seen</th><th className="num">Wrong</th><th>Recent</th><th className="num">Predicted miss</th></tr></thead>
         <tbody>
           {rows.map(([f, t]) => (
             <tr key={f} data-feature={f}>
-              <td>{f}</td><td align="center">{t.seen ?? 0}</td><td align="center">{t.wrong ?? 0}</td>
+              <td>{f}</td><td className="num">{t.seen ?? 0}</td><td className="num">{t.wrong ?? 0}</td>
               <td style={{ fontFamily: 'monospace' }}>{s.recent[f] ?? ''}</td>
-              <td align="center">{Math.round(predictedMistakeRate(t, s.recent[f], featurePrior(f)) * 100)}%</td>
+              <td className="num">{Math.round(predictedMistakeRate(t, s.recent[f], featurePrior(f)) * 100)}%</td>
             </tr>
           ))}
         </tbody>
       </table></div>
-      <h3>Top confusions (asked → chosen)</h3>
-      <ul>{confusions.map((c) => <li key={c.asked + c.chosen}>{c.asked} → {c.chosen} ×{c.n}</li>)}</ul>
+      <h3>Top confusions</h3>
+      <div className="pa-wide"><table className="pa-mix">
+        <thead><tr><th>Asked</th><th>Chosen instead</th><th className="num">Times</th></tr></thead>
+        <tbody>{confusions.map((c) => <tr key={c.asked + c.chosen}><td>{c.asked}</td><td>{c.chosen}</td><td className="num">{c.n}</td></tr>)}</tbody>
+      </table></div>
       <h3>Telemetry</h3>
-      <p>
+      <p className="pa-hint">
         Export or clear the clock’s event log in{' '}
         <button type="button" data-goto-data onClick={() => goTo('data')}>Data</button>.
       </p>

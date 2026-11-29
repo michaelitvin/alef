@@ -36,7 +36,7 @@ describe('the clock\'s section in the parent area', () => {
     useClockStore.getState().addGears(4)
     useClockStore.setState({ tallies: { half: { seen: 4, wrong: 1 } }, recent: { half: 'xo' } })
     const { container } = render(<ClockSettings goTo={() => {}} />)
-    expect(container.querySelector('[data-clock-progress]')!.textContent).toMatch(/gears 4/)
+    expect(container.querySelector('[data-clock-progress]')!.textContent).toMatch(/Gears4/)
     expect(container.querySelector('[data-feature="half"]')!.textContent).toMatch(/%$/)
   })
 

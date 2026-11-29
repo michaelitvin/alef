@@ -46,7 +46,8 @@ describe('Space Cat\'s section in the parent area', () => {
     l = withRung(l, '3', { status: 'held', holds: 1, freeOn: 7 })
     useSpaceCatStore.setState({ ladder: l, items: { '3+2=5/c': stat(4, 1, 0) }, settings: { ...DEFAULT_SETTINGS, divide: false, range: '9' } })
     const { container } = render(<SpaceCatSettings goTo={() => {}} />)
-    expect(container.querySelector('[data-where]')!.textContent).toBe('Working on: minus within 10 (9 − 4 = ◌). Passed 3 of 31 rungs. 1 held.')
+    expect(container.querySelector('[data-where]')!.textContent).toBe('Working on: minus within 10 (9 − 4 = ◌).')
+    expect(container.querySelector('[data-where-facts]')!.textContent).toBe('Passed3 of 31 rungsHeld1')
     const strands = [...container.querySelectorAll('[data-strand]')]
     expect(strands.map((t) => t.querySelector('th')!.textContent)).toEqual(['Plus and minus', 'Comparison', 'Counting in jumps, times and divide'])
     const row = (r: string) => container.querySelector(`[data-rung="${r}"]`)!
@@ -70,7 +71,8 @@ describe('Space Cat\'s section in the parent area', () => {
     unmount()
     useSpaceCatStore.setState({ ladder: LADDER_START })
     const r = render(<SpaceCatSettings goTo={() => {}} />)
-    expect(r.container.querySelector('[data-where]')!.textContent).toMatch(/^Working on: finding his level\. Passed 0 of 31 rungs\. 0 held\.$/)
+    expect(r.container.querySelector('[data-where]')!.textContent).toMatch(/^Working on: finding his level\.$/)
+    expect(r.container.querySelector('[data-where-facts]')!.textContent).toBe('Passed0 of 31 rungsHeld0')
   })
 
   it('Recent changes: newest first, with the date and a plain line', () => {
@@ -86,7 +88,7 @@ describe('Space Cat\'s section in the parent area', () => {
       ladder('2026-11-06', { rung: '13', change: 'unpassed', by: 'recheck' }),
     ] }))
     const { container } = render(<SpaceCatSettings goTo={() => {}} />)
-    expect([...container.querySelectorAll('[data-recent] li')].map((x) => x.textContent)).toEqual([
+    expect([...container.querySelectorAll('[data-recent] tbody tr')].map((x) => [...x.querySelectorAll('td')].map((c) => c.textContent).join(': '))).toEqual([
       '2026-11-06: back to "not yet" (re-check): 2-digit ± 1-digit, no regrouping',
       '2026-11-05: back from hold: 2-digit ± 1-digit with regrouping',
       '2026-11-04: placed (placement): compare to 20',
@@ -105,7 +107,7 @@ describe('Space Cat\'s section in the parent area', () => {
       { t: t0 + 60_000, s: 'a', run: 0, e: 'ladder', rung: '15', change: 'strike' },
     ] }))
     const { container } = render(<SpaceCatSettings goTo={() => {}} />)
-    const rows = [...container.querySelectorAll('[data-recent] li')].map((x) => x.textContent)
+    const rows = [...container.querySelectorAll('[data-recent] tbody tr')].map((x) => [...x.querySelectorAll('td')].map((c) => c.textContent).join(': '))
     expect(rows).toHaveLength(2)
     expect(rows[0]).toBe('2026-11-07: a strike on: 2-digit ± 1-digit with regrouping')
     expect(rows[1]).toMatch(/^2026-11-07: Placed: 28 rungs, up to \S/)

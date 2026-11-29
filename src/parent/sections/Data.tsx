@@ -101,49 +101,53 @@ export function DataSection({ game, live }: DataSectionProps) {
 
   return (
     <div data-telemetry-export>
-      <p>
+      <p className="pa-hint">
         One file for the games you tick: give it to an AI coding tool with the repository, and it can analyse his play (the
         file says where the code and the design notes are). The tower’s events are in Hebrew Spell Quest’s log, marked
         <code> via: tower</code>.
       </p>
-      <div className="pa-wide"><table data-logs style={{ borderCollapse: 'collapse' }}>
+      <div className="pa-wide"><table data-logs>
+        <thead><tr><th>Log</th><th className="num">Events</th><th className="num">Last {PERIOD_DAYS} days</th><th className="num">Size (chars)</th><th /><th /></tr></thead>
         <tbody>
           {rows.map(({ log, all, recent, unreadable, summarized, chars }) => (
             <tr key={log.key} data-log={log.key}>
-              <td style={{ paddingRight: 16 }}>
+              <td>
                 <label>
                   <input type="checkbox" data-log-pick checked={picked.has(log.key)} onChange={() => toggle(log.key)} /> {log.label}
                 </label>
               </td>
-              <td style={{ paddingRight: 16 }} data-log-count>{all} events</td>
-              <td style={{ paddingRight: 16 }} data-log-recent>{recent} in the last {PERIOD_DAYS} days</td>
-              <td style={{ paddingRight: 16 }} data-log-size>{kchars(chars)} chars</td>
-              <td style={{ paddingRight: 16 }}>
-                {summarized > 0 && <span data-log-summarized>{summarized} older days summarized </span>}
-                {unreadable > 0 && <span data-log-unreadable>{unreadable} unreadable chunks</span>}
+              <td className="num" data-log-count>{all}</td>
+              <td className="num" data-log-recent>{recent}</td>
+              <td className="num" data-log-size>{kchars(chars)}</td>
+              <td>
+                {summarized > 0 && <small data-log-summarized>{summarized} older days summarized </small>}
+                {unreadable > 0 && <small data-log-unreadable>{unreadable} unreadable chunks</small>}
               </td>
               <td>
                 {log.history
-                  ? <span data-log-history>kept as history (never cleared)</span>
+                  ? <small data-log-history>kept as history (never cleared)</small>
                   : <button type="button" data-log-clear onClick={() => clear(log)}>Clear</button>}
               </td>
             </tr>
           ))}
         </tbody>
       </table></div>
-      <p data-storage>
-        Storage: telemetry <span data-storage-used>{kchars(storage.used)}</span> of {kchars(storage.budget)} chars
+      <h3>Storage on this device</h3>
+      <dl data-storage className="pa-facts">
+        <div><dt>Telemetry</dt><dd><span data-storage-used>{kchars(storage.used)}</span><small> of {kchars(storage.budget)} chars</small></dd></div>
         {Object.entries(storage.frozen).map(([k, n]) => (
-          <span key={k} data-storage-frozen={k}> · {k.startsWith(STAGING_PREFIX) ? 'staging’s copy of Tower (history)' : 'Tower (history)'} {kchars(n)} chars</span>
+          <div key={k} data-storage-frozen={k}>
+            <dt>{k.startsWith(STAGING_PREFIX) ? 'Staging’s copy of Tower (history)' : 'Tower (history)'}</dt><dd>{kchars(n)}<small> chars</small></dd>
+          </div>
         ))}
-        {' · '}kept by the browser: <span data-storage-persisted>{persisted === null ? 'not known' : persisted ? 'yes' : 'no'}</span>
-        {storage.failed !== null && <span data-storage-save-failed> · a save failed on this page ({storage.failed})</span>}
-      </p>
+        <div><dt>Kept by the browser</dt><dd data-storage-persisted>{persisted === null ? 'not known' : persisted ? 'yes' : 'no'}</dd></div>
+        {storage.failed !== null && <div data-storage-save-failed><dt>A save failed on this page</dt><dd className="pa-danger">{storage.failed}</dd></div>}
+      </dl>
       <MigrationCheck />
+      <h3>Download</h3>
       <p>
-        Period:{' '}
-        <label><input type="radio" name="pa-period" data-period="recent" checked={period === 'recent'} onChange={() => setPeriod('recent')} /> last {PERIOD_DAYS} days</label>{' '}
-        <label><input type="radio" name="pa-period" data-period="all" checked={period === 'all'} onChange={() => setPeriod('all')} /> all</label>
+        <label><input type="radio" name="pa-period" data-period="recent" checked={period === 'recent'} onChange={() => setPeriod('recent')} /> Last {PERIOD_DAYS} days</label>{' '}
+        <label><input type="radio" name="pa-period" data-period="all" checked={period === 'all'} onChange={() => setPeriod('all')} /> Everything</label>
       </p>
       <p>
         <button type="button" data-telemetry-download disabled={chosen.length === 0} onClick={download}>

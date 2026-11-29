@@ -64,7 +64,7 @@ describe('Space Cat\'s telemetry log', () => {
     Object.assign(URL, { createObjectURL: (b: Blob) => { blob = b; return 'blob:x' }, revokeObjectURL: () => {} })
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     const { container } = render(<DataSection game="spacecat" live={spaceCatTelemetry} />)
-    expect(container.querySelector(`[data-log="${SPACECAT_LOG.key}"] [data-log-count]`)!.textContent).toBe('1 events')
+    expect(container.querySelector(`[data-log="${SPACECAT_LOG.key}"] [data-log-count]`)!.textContent).toBe('1')
     fireEvent.click(container.querySelector('[data-telemetry-download]')!)
     const doc = JSON.parse(await blob!.text()) as { games: { key: string; events: TelemetryEvent[] }[] }
     expect(doc.games.find((g) => g.key === SPACECAT_LOG.key)).toMatchObject({ events: [expect.objectContaining({ g: 'spacecat', e: 'round' })] })

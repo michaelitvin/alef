@@ -1,10 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from '@testing-library/react'
-import { ProgressSection } from './Progress'
+import { factsOf, ProgressSection } from './Progress'
 import { addPlaytime } from '../../shared/playtime'
 
 beforeEach(() => { localStorage.clear(); vi.useFakeTimers({ now: new Date('2026-11-16T12:00:00').getTime(), toFake: ['Date'] }) })
 afterEach(() => vi.useRealTimers())
+
+describe('factsOf', () => {
+  it('splits a summary line into labelled values', () => {
+    expect(factsOf('Working on: make ten · passed 3 of 31 · best run 9')).toEqual([
+      { label: 'Working on', value: 'make ten' }, { label: 'Passed', value: '3 of 31' }, { label: 'Best run', value: '9' },
+    ])
+    expect(factsOf('Level 2 (placement: 9 answers) · Not placed yet · accuracy <1%')).toEqual([
+      { label: 'Level', value: '2 (placement: 9 answers)' }, { label: '', value: 'Not placed yet' }, { label: 'Accuracy', value: '<1%' },
+    ])
+  })
+})
 
 describe('the Progress section', () => {
   it('opens with a 7-day table of minutes per game, before the games\' lines', () => {
@@ -31,7 +42,8 @@ describe('the lessons\' part of the Progress section (the old child progress pag
 
   it('the summary line: letters learned, answers, accuracy, sessions', () => {
     const p = lessons({ stats, levels })
-    expect(p.querySelector('[data-summary]')!.textContent).toBe('Letters learned 6 · answers 40 · accuracy 75% · sessions 3')
+    const facts = [...p.querySelectorAll('[data-summary] > div')].map((f) => [f.querySelector('dt')?.textContent, f.querySelector('dd')!.textContent])
+    expect(facts).toEqual([['Letters learned', '6'], ['Answers', '40'], ['Accuracy', '75%'], ['Sessions', '3']])
   })
 
   it('the per-level progress: learned out of the level\'s total, with a percent', () => {
@@ -44,7 +56,7 @@ describe('the lessons\' part of the Progress section (the old child progress pag
   it('the achievements as a compact list: the earned ones say done, the others how far the child is', () => {
     const p = lessons({ stats, levels })
     const d = p.querySelector('[data-detail="achievements"]')!
-    expect(d.querySelector('h5')!.textContent).toBe('Achievements: 4 of 10')
+    expect(d.querySelector('h4')!.textContent).toBe('Achievements: 4 of 10')
     const items = [...d.querySelectorAll('li')].map((li) => li.textContent)
     expect(items).toHaveLength(10)
     expect(items).toContain('1 letter: done')
