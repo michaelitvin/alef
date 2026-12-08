@@ -1,6 +1,6 @@
 # Spell Quest: whole-word writing (design)
 
-**Date:** 2026-12-08. **Status:** draft for the parent's review; a builder check ran on 2026-12-08 and its findings are answered here (marked "after the builder check"). **Builds on:** [the drawing design](2026-11-07-book2-drawing-design.md)
+**Date:** 2026-12-08. **Status:** draft; a builder check ran on 2026-12-08 and its findings are answered here (marked "after the builder check"); the parent answered the two open questions on 2026-12-08 (*The parent's answers*). **Builds on:** [the drawing design](2026-11-07-book2-drawing-design.md)
 (stroke data, recognizer, glowing hand, writing lines, fonts, `draw-*` events), [the rehearse design](2026-11-24-spellquest-rehearse-design.md)
 (the stage-4 cycle, the drawing judge, the door words), [the English path](2026-11-16-english-path-design.md) (Part 6
 writing letters, Part 7 the spell book), [ADR 0008](../../adr/0008-one-engine-two-courses.md) (one engine, two courses), and
@@ -37,7 +37,8 @@ to dictation, and the model word comes back at the end so that he sees his word 
 
 **Non-goals**
 - Free writing on one line with no slots (approach B, rejected below).
-- Sentences, or words longer than 4 letters.
+- Sentences. Hebrew words longer than 4 letters. (English takes the spell book's written words, up to 7 letters: see
+  *English: whole words in one place*.)
 - English cursive (a non-goal of the English path: the English course is print only).
 - Nikkud, dagesh or the ש dot in whole words. The drawing screens keep teaching the marks.
 - Same-sound spelling rules (ת/ט, כ/ק, ס/שׂ, א/ע) as their own lesson. The word's own spelling is what he copies and then
@@ -183,7 +184,9 @@ A pause starts the same word again from its first slot (the drawing's resume rul
   picture word of `WORDS` whose plain spelling has **2 to 4 letters**. That is the 21 door words and 14 word-link words
   (lion, mouse, eye, butterfly, tree, fire, door, island, monkey, banana, strawberry, fish, horse, pineapple): 35 words,
   each with its picture and its approved `w-<id>` clip. Three bring a final letter: עין (ן), עץ (ץ), קוף (ף). No word
-  has ם or ך (open question 1).
+  of the game has ם or ך, so four new words come for them (the parent decided: "make it complete"; see *New words for ם
+  and ך*). With them the pool has all five finals. The crown (כתר) leaves this screen's pool, because the new king
+  (מלך) wears one (see there); the crown stays on the doors and the drawing.
 - **Plain spelling:** the full spelling that books without nikkud use (rule: "use the spelling that the child sees in
   books, full spelling, with vav where the reading has it"). For 34 words it is the bare letters of the pointed word. One
   differs: אֹהֶל is written **אוהל** (4 letters). `Word` gets an optional `plain` field for it; the builder checks every word
@@ -194,6 +197,11 @@ A pause starts the same word again from its first slot (the drawing's resume rul
   stage 3 adds hat, log, fox, box; stage 4 adds the first four-letter picture words (duck, sock, bell, doll, fish, ring,
   king, sink). A word of two-letter units (duck, fish, ring) has one slot per letter, as the written spell book does.
   So the English screen opens at **stage 2**, as the drawing's whole words do.
+- **English from stage 4** (the parent decided that whole words live only here: see *English: whole words in one place*):
+  the spell book's written words join the pool: the real words that the spell book asks at his stages (never heart
+  words, at most `MAX_BOXES` units, up to 7 letters), every letter written alone. Most have no picture from stage 4 (the
+  spell book shows none there), so their dictation is by ear alone, as the spell book's was. The longest word (7 letters)
+  is the layout's fit case.
 - **Which words come** (my call, `logic/write.ts`, pure):
   - **A visit's 3 words, in this priority** (my call, after the builder check):
     1. up to **2 in-progress words** (at the copy or flash step), those he met longest ago first;
@@ -208,6 +216,40 @@ A pause starts the same word again from its first slot (the drawing's resume rul
   - A word that he wrote cleanly 2 times in a row in dictation is **known**. It rests and comes back for one dictation
     write after 3 visits, then 8, then 20 (rule: growing and uneven gaps). A slip there puts it back to flash.
   - Never the same word twice in a visit, and not the word of the drawing visit just before in this cycle.
+
+### New words for ם and ך
+
+The parent decided (2026-12-08): "make it complete". Four new Hebrew picture words of 2–4 letters, two that end in ם and
+two in ך, each with a picture and a voice take. The choices are my calls; the parent sees each picture through the review
+kit with the word hidden first (rule: "what will the child call this?").
+
+| Final | Word (pointed; plain spelling) | Why |
+| --- | --- | --- |
+| ם | **סֻלָּם** (ladder; סולם, 4 letters) | One obvious name; an everyday object. The picture is a plain wooden ladder leaning on nothing, unlike the ladder screen's rungs; it never shows on the ladder screen or its station, so it does not act as an icon. |
+| ם | **יָם** (sea; ים, 2 letters) | A short word, as the pool's עץ and אש. The picture is open water with waves to the horizon: no sand (else "חוֹף"), no boat (else "סִירָה"), no people. |
+| ך | **מֶלֶךְ** (king; מלך, 3 letters) | The name a child gives a figure with a crown, a robe and a sceptre. The crown (כתר) would compete with it, so the crown leaves this screen's pool (it stays on the doors and the drawing). A cartoon king, not a real person. |
+| ך | **כְּרִיךְ** (sandwich; כריך, 4 letters) | The word kindergartens teach; cut in two triangles with the filling showing. Bread (לחם) is not chosen for ם, so the two do not compete. Some children say "סֶנְדְּוִויץ'": the parent checks the picture with the word hidden. |
+
+**Spares** (used only if a chosen picture is rejected; each checked against the word list):
+- ם: **לֶחֶם** (bread, a whole loaf; only if the sandwich goes), **גֶּשֶׁם** (rain from a cloud; the rule keeps winter words
+  out, so it is the last spare).
+- ך: **בֶּרֶךְ** (knee: a child may say "רֶגֶל"), **דֶּרֶךְ** (a path: a child may say "שְׁבִיל" or "כְּבִישׁ").
+
+Not chosen: שׁוּם (garlic: a child says "בָּצָל"), מַיִם (water: "כּוֹס" or "בֶּרֶז"), קוֹסֵם (the player is a wizard: one
+character once on a screen), מַלְאָךְ (religious), words with people. None of the chosen pictures can read as innuendo
+(rule), none looks like a UI icon or a heart, and none needs snow or a foreign everyday thing.
+
+**Where they go:** only the writing screen's pool. They are not door words (the door words have no final letter by design,
+and need syllable data and key pairs: not trivial), and not drawing or word-link words (a first letter or first syllable
+only: the drawing's pool and its baseline do not change). The builder puts them in a list beside `WORDS` (or a flag), so
+`drawWords`, `wordLinkFor` and the doors never pick them. A new word joins the pool only when its picture and its voice
+take have shipped; until then the screen plays without it (as the English doors wait for a picture).
+
+**Budget and review** (rules: art-generation, asset-review): 4 pictures, each from 3 candidates on the Spell Quest
+picture-word style sheet (12 image generations), cut out from a flat background; 4 voice takes, 2 candidates each (8
+takes), with the nikkud checked in a dictionary and the final consonant audible (מֶלֶךְ, כְּרִיךְ: the final k must be heard).
+A spare costs 3 images and 2 takes more, only if needed. The parent agrees the spending limit before generation, and the
+spend is recorded. The requests of the chosen takes go to `asset-sources/spellquest/` when they ship.
 
 ## Judging: per letter, then the word
 
@@ -341,8 +383,10 @@ silent. **Music:** none while he writes (a calm screen, as drawing).
 
 ## Images
 
-**No new image.** The board, the slots, the lines, the hand and the picture frame are the drawing screen's. The word
-pictures exist (Hebrew `word-*` and `pw-*`; English `pw-<word>`). The script badge is drawn in code: a cream SVG plate
+**Four new images** (the parent decided, 2026-12-08): the pictures of סולם, ים, מלך and כריך (`pw-ladder`, `pw-sea`,
+`pw-king`, `pw-sandwich`), see *New words for ם and ך* for the budget and the review. Nothing else is new: the board, the
+slots, the lines, the hand and the picture frame are the drawing screen's, and the other word pictures exist (Hebrew
+`word-*` and `pw-*`; English `pw-<word>`). Four new voice takes go with them (the words, not lines). The script badge is drawn in code: a cream SVG plate
 and the letter in the game's fonts. The home station's picture is drawn in code too (see *Home path*).
 
 ## Telemetry
@@ -391,9 +435,12 @@ The events go to the course's own log (ADR 0004: `alef-spellquest-he-telemetry` 
 - **One letter per slot, judged per letter**, on the drawing's parts: the stroke data (27 Hebrew letters with the finals,
   52 Latin), `LetterChecker`, the glowing hand (`StrokeAnim`), the writing lines, and the stroke data again for the
   model (see *How the model is drawn*; `DRAW_FONT` only where a letter's font form matches its stroke data). Hebrew handwriting letters are not joined, so a slot per letter fits both scripts.
-- **The nearest existing part:** the English spell book's written mode (`policies/spellWrite.ts` on
-  `policies/latinRow.ts`, stage 4 on) already writes a whole word, one box per letter, each judged by its own checker. It
-  is the nearest existing multi-letter row, and the plan may build on it.
+- **Built from the spell book's written mode** (the parent decided that English whole words live only here): the English
+  spell book's written mode (`policies/spellWrite.ts` on `policies/latinRow.ts`) already writes a whole word, one box per
+  letter, each judged by its own checker. The writing screen is built by **moving and expanding** that code into the
+  writing screen: the row, its board and its checker per box move here and gain the direction, the steps, the model and
+  the hint. It is reuse, not a parallel copy: after the move, the spell book has no written mode (see *English: whole
+  words in one place*).
 - **The row:** the Latin row rules (`policies/latinRow.ts`: a checker per box, the box offsets, a verdict restyles the
   strokes, marks owed) become a row for both directions. The builder moves them to a neutral name (for example
   `policies/letterRow.ts`) and adds the direction; `drawLayout.ts` gets a Hebrew row layout (slots right to left, the
@@ -417,10 +464,65 @@ The events go to the course's own log (ADR 0004: `alef-spellquest-he-telemetry` 
   it after. It needs letter segmentation first (where one letter ends and the next begins), which is unreliable on a
   child's spacing and on Hebrew handwriting forms, and a wrong cut fails a correct word (anti-goal). It also judges late,
   so the hand cannot fix one stroke at the moment he makes it.
-- **C. Inside the spell book (rejected: the parent decided on a separate screen).** The English spell book already has a
-  written mode (stage 4 on), and the Hebrew spell book is held back on production. A separate screen also keeps the three
-  steps and the script cue out of the spell book's sound-unit task.
+- **C. Inside the spell book (rejected: the parent decided on a separate screen).** The Hebrew spell book is held back on
+  production, and a separate screen keeps the three steps and the script cue out of the spell book's sound-unit task.
+  The English spell book's written mode moves into the new screen instead (the parent's answer 1).
 - **D. Longer drawing visits (rejected by the parent, 2026-12-08).**
+
+## English: whole words in one place
+
+The parent decided (2026-12-08, option b): English whole words live **only on the writing screen**.
+- **The English drawing** goes back to single letters (the first letter, a capital after stage 3, `qu`, the last `x`)
+  wherever the writing screen is open: in every build where `WORD_WRITE_AVAILABLE` is true and the drawing setting is on
+  (both screens follow that one setting, so they are open together from stage 2). Where the writing screen is not
+  available (a production build before its release flag), the drawing keeps its whole words, so no build loses them.
+- **The English spell book** goes back to tiles at every stage: its written mode (stage 4 on) goes away. From stage 4 it
+  still has no picture (Part 7), so it stays harder than at stages 1–3.
+- **Nothing of substance is lost.** The words that the spell book wrote and the drawing's whole words are written on the
+  writing screen, in its dictation step, after copy and flash (the English pool above takes both sets). Their input to the
+  stage pass moves with them: a dictation write counts in the stage pass and in the word's features as the drawing's
+  whole-word rounds did (decision 4). The spell book's tiles keep their per-unit answers at every stage, so the units'
+  stage input goes on there.
+
+### What moves, what goes
+
+- **Code that moves** into the writing screen (and gains the direction, the steps, the model and the hint):
+  `policies/spellWrite.ts` (the written word's facts and board) and `policies/latinRow.ts` (the row rules, renamed for
+  both directions); `SPELL_BOARD` and the written board of `latinLayout` (`logic/drawLayout.ts`) become the writing
+  screen's board.
+- **Code that goes:** the written mode of `policies/spell.ts` (`mode: 'write'`, its stroke flow, `SpellView.write`); the
+  `WRITE_FROM` branch of `english/logic/spell.ts` (`mode` is always `tiles`); the written slate in
+  `components/screens/SpellBook.tsx`; `spellWriting` in `controller.ts` (`runSpellRound`) and the `demo-spell-write`
+  choice there; `longSpell: 'write'` (the gallery's `spell-write` entry and `data/spellFixtures.ts`'s written fixture, which
+  becomes the writing screen's `write-long`); `wordItem`, `wholeWords`, `WORD_FROM` and `WORD_SHARE` of
+  `english/logic/draw.ts` (where the writing screen is open), and the whole-word cues in `latinRound` (`controller.ts`).
+- **Tests that move or change:** the written cases of `policies/spell.test.ts`, `english/logic/spell.test.ts`,
+  `components/screens/spell.test.tsx`, `english/spellRun.test.tsx` and the spell-write fit in `english/layout.test.ts` move
+  to the writing screen's tests; the whole-word cases of `english/logic/draw.test.ts` and `english/drawRun.test.tsx`
+  become "letters only where the writing screen is open" (and whole words where it is not).
+- **Telemetry:** `spell-drop` loses its written fields (`letter`, `why` with `mode: 'write'`), and `spell-cast` and
+  `spell-drop` have `mode: 'tiles'` only from now on. The English drawing's `draw-start`/`draw-done` with a whole word
+  (several letters) are no longer sent where the writing screen is open. Old events stay in the logs and the export as
+  they are. The test fixtures (`src/shared/__fixtures__/telemetry/generate.ts`) keep `mode: 'write'` for old events.
+- **Voice:** `demo-spell-write` retires (marked retired in the review kit, so the review page and the parent's stats hide
+  it). `q-draw-word` moves to the writing screen (it was already reused there).
+- **Save:** no field becomes unused. The tallies `sc:spell-write` and the `spell:<word>` features of written rounds stay in
+  old saves as history; nothing reads `sc:spell-write` any more, and the parent area stops listing it (rule: remove
+  retired items from the parent's stats). `demosSeen` may keep `demo-spell-write`: it is never asked again. No migration.
+
+### Text to update (files listed, not edited by this design)
+
+- `docs/superpowers/specs/2026-11-16-english-path-design.md`: Part 6 ("from stage 2, sometimes the whole short word, in
+  three boxes", and "every letter before the spell book's written words open"), Part 7 ("then (stage 4 on) he writes the
+  word with his finger instead of dragging tiles"; "the written word is checked letter by letter"), and the screens table
+  (the spell book's later stages).
+- `src/spellquest/english/README.md`: the strokes row ("the drawing board and the written spell book") and *Known
+  friction* ("the written lines").
+- `src/spellquest/README.md`: the spell book row ("and in English the written form", `policies/spellWrite.ts`, "the
+  written spell book share").
+- `GLOSSARY.md`: *spell book* ("The English one also has a written form"); a new entry for the writing screen.
+- Code comments that state the old rule: the headers of `english/logic/spell.ts`, `english/logic/draw.ts`,
+  `policies/spell.ts`, `policies/spellWrite.ts` and `policies/latinRow.ts`.
 
 ## How it fits the December tuning
 
@@ -438,16 +540,17 @@ mark, and a weak slot in each stage-4 drawing visit, chosen by `dr:` and `dm:`).
 - Both change `course/__snapshots__/hebrewBaseline.test.ts.snap` (this design changes the stage-4 cycle order): update the
   snapshot once, on purpose, with a line in the commit. There is no English baseline snapshot; the English cycle's tests
   (`course/course.test.ts`, `english/logic/stages.test.ts`) change by the new screen in `EN_ORDER`.
-- The English drawing keeps its whole-word rounds (30% of the rounds from stage 2, `english/logic/draw.ts`) unless the
-  parent answers open question 2.
+- The English drawing's whole-word rounds go (the parent's answer 1). That is English only; the Hebrew drawing and the
+  tuning's B2 do not change.
 
 ## Tests
 
 Each task runs `npx vitest related --run <files>` and `npx tsc --noEmit`.
 - `logic/write.test.ts` (pure): the step rule (2 clean up; messy or helped down; not below copy; known after 2 clean
-  dictations; the rest gaps 3, 8, 20 and a slip back to flash); clean, messy and helped from counts; the Hebrew pool (35
-  words, 2–4 letters, `plain` for אוהל, the finals of עין עץ קוף as final forms); the English pool by stage and by letters
-  written alone (none at stage 1; duck from stage 4); the picking priority (up to 2 in progress, 1 dictation or review
+  dictations; the rest gaps 3, 8, 20 and a slip back to flash); clean, messy and helped from counts; the Hebrew pool (34
+  words without the crown, 38 with the four new ones, 2–4 letters, `plain` for אוהל, the finals of עין עץ קוף ים סולם מלך כריך as final forms); the English pool by stage and by letters
+  written alone (none at stage 1; duck from stage 4; the spell book's written words from stage 4, up to 7 letters); the
+  four new ם ך words only once their picture and take ship, and the crown out of the pool; the picking priority (up to 2 in progress, 1 dictation or review
   word, new words to fill; the fill when none is due); the step shared across scripts (6 clean writes from copy to
   known, in any mix of scripts); shortest new word first; no repeat in a visit; not the drawing's last word; the English
   stage pass only at the dictation step (features and `isNewStageChoice` as the drawing's whole words).
@@ -463,6 +566,8 @@ Each task runs `npx vitest related --run <files>` and `npx tsc --noEmit`.
 - `logic/run.test.ts`, `policies/pass.test.ts`, `course/seam.test.ts`, `course/course.test.ts`: the order with the screen;
   drawing off removes it; below stage 4 (Hebrew, `ORDER` unchanged) and at stage 1 (English, the explicit gate in
   `enScreensOfStage`) it is not there; never halved nor skipped, in both courses (the keep that is not `rehearse`).
+- English whole words in one place: the spell book's rounds are `tiles` at every stage; the English drawing has no
+  whole word where the writing screen is open, and keeps them where it is not.
 - A production-flag test (as `hebrewSpellGate.test.tsx`): with `WORD_WRITE_AVAILABLE` false, no `write` in the cycle, the
   home path, the station link or the gallery.
 - `store.test.ts`: a save without the new fields loads with the defaults; reset clears them.
@@ -486,11 +591,14 @@ Each task runs `npx vitest related --run <files>` and `npx tsc --noEmit`.
   voice reads wrong (עוֹד, קְצָת) are not used.
 - **music-and-sound.md:** no music while he writes; no new sound; `stroke` and `drawn` keep their meaning; a sound rings
   before the word plays.
-- **visuals.md:** the learning content (slots, model) is the largest element; parts placed by measured widths, the longest
+- **visuals.md:** each new picture word has one obvious name and does not compete with another word on the screen (the
+  crown leaves the pool beside the king; bread is a spare only), no innuendo, no winter word unless no other is left;
+  the learning content (slots, model) is the largest element; parts placed by measured widths, the longest
   word checked at phone size; fonts loaded before the screen (Sigalit, the English font); the handwriting model is drawn from the stroke data; no nikkud look-alike
   added (Hebrew words have no marks); the model's fade is a fade, not a jump.
-- **art-generation.md:** no new art; nothing to generate; the badge and the station picture are built from the game's
-  parts and fonts.
+- **art-generation.md:** 4 new pictures on the existing picture-word style sheet, one subject on a flat background, cut
+  out; a spending limit agreed first and the spend recorded; the badge and the station picture are built from the
+  game's parts and fonts.
 - **interaction-controls.md:** the hint is the top bar's question mark; the pause button and the house as everywhere; no
   new button; the badge is not a control (it does not react to a tap, so it does not look like one: no speaker on it).
 - **interaction-input.md:** strokes in any order the parent approved, a pen lift splits a stroke, marks in any order
@@ -506,10 +614,12 @@ Each task runs `npx vitest related --run <files>` and `npx tsc --noEmit`.
   the step change is not announced (nothing special happens with it).
 - **parent-tracking.md:** per word, per letter and per screen results, helped counted apart, the time per word, the
   assets in the events; the parent's table; the setting's explanation says what the child sees.
-- **asset-review.md:** the new lines go through the review kit, the parent hears the new kinds and flagged takes; the
-  requests of the chosen takes are recorded in `asset-sources/spellquest/` and `asset-sources/english/`.
-- **working-with-the-parent.md:** my calls are listed as mine; at most 2 questions, with options and a recommendation; a
-  builder check and a reviewer before the parent sees it.
+- **asset-review.md:** the new lines, the 4 new pictures (word hidden until tapped) and their 4 word takes go through the
+  review kit with 2 or more candidates each, and enter the game only after the parent keeps them; `demo-spell-write`
+  is marked retired; the requests of the chosen takes are recorded in `asset-sources/spellquest/` and
+  `asset-sources/english/`.
+- **working-with-the-parent.md:** my calls are listed as mine; the two questions were asked with options and a
+  recommendation and are answered; a builder check ran.
 - **verification.md:** the no-text scan, touch tests with real touch events, screenshots at phone and tablet sizes, a full
   QA pass with the audio order, before any playtest build.
 
@@ -526,12 +636,12 @@ Each task runs `npx vitest related --run <files>` and `npx tsc --noEmit`.
 - Not in this build (rule: add a mechanic only when the data shows a need): a special response to a same-sound letter in
   dictation (ט for ת). The `draw-stroke` events with `screen: 'write'` show whether he makes such swaps.
 
-## Open questions for the parent
+## The parent's answers (2026-12-08)
 
-1. **Final letters ם and ך.** No picture word in the game has them, so this screen teaches only ן ף ץ. (a) No new words
-   now. (b) About 4 new words with ם or ך (for example לֶחֶם, מֶלֶךְ, סֻלָּם, plus a spare), each with a picture and a voice
-   take, through the asset review. **Recommendation: (a) now, (b) after two weeks of play.**
-2. **English: the drawing's whole words.** The English drawing already asks a whole three-letter word in about 3 of 10
-   rounds (from stage 2), as dictation with no copy step before it. (a) Keep them as they are. (b) The English drawing goes
-   back to single letters where the writing screen is open; whole words come only on the writing screen, through its three
-   steps. **Recommendation: (b)**: one place for whole words, and the drawing keeps its letters.
+1. **English whole words:** option (b), one place. Whole words live only on the writing screen; the English drawing
+   returns to single letters where it is open, and the English spell book returns to tiles at every stage. See *English:
+   whole words in one place*.
+2. **Final letters ם and ך:** option (b), "make it complete": four new picture words (סולם, ים, מלך, כריך) with their
+   pictures and voice takes. See *New words for ם and ך*.
+
+No question is open.
