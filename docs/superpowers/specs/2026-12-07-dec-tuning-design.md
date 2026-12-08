@@ -119,10 +119,9 @@ not move, except by A.
 Then one QA agent: `/verify` at Hebrew stage 4 (drawing on; spell book on staging), and the English placement from a
 fresh save that misses twice at stage 4.
 
-## Open questions for the parent
+## The parent's answers (2026-12-08)
 
-1. English stages pass fast: stage 8 passed on its first 5 new answers, about 4 minutes after stage 7. Keep this
-   fast-forward ("first 5 right") in the English course? (a) keep it; (b) English needs 8 of the last 10 only.
-2. With the new rule his placement would give stage 4, not 7. (a) Leave his stage, and let the adaptive choice bring
-   back the stage 3 to 6 skills; (b) run the placement again from the parent area (his stage goes down).
-   Recommendation: (b), because he misses those skills in play.
+- The English fast-forward ("first 5 new answers right") stays.
+- Drawing: no longer visits. Whole-word drawing comes as a separate minigame, with its own design (not in this one).
+- His current stage: open (whether to run the placement again, or set stage 4 in the Level box; both seed the same
+  tallies, see `Level.tsx` and `seedAfterPlacement`).
