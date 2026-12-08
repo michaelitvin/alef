@@ -1,6 +1,6 @@
 # Spell Quest: whole-word writing (design)
 
-**Date:** 2026-12-08. **Status:** draft for the parent's review. **Builds on:** [the drawing design](2026-11-07-book2-drawing-design.md)
+**Date:** 2026-12-08. **Status:** draft for the parent's review; a builder check ran on 2026-12-08 and its findings are answered here (marked "after the builder check"). **Builds on:** [the drawing design](2026-11-07-book2-drawing-design.md)
 (stroke data, recognizer, glowing hand, writing lines, fonts, `draw-*` events), [the rehearse design](2026-11-24-spellquest-rehearse-design.md)
 (the stage-4 cycle, the drawing judge, the door words), [the English path](2026-11-16-english-path-design.md) (Part 6
 writing letters, Part 7 the spell book), [ADR 0008](../../adr/0008-one-engine-two-courses.md) (one engine, two courses), and
@@ -95,6 +95,15 @@ show how many letters the word has (as the spell book's boxes do).
  │                [   ]   [   ]   [▒▒▒]                 (א)                        │
 ```
 
+**How the model is drawn** (my call, after the builder check). The handwriting model is drawn from the stroke data:
+the same paths that the glowing hand draws, shown as finished letters (no animation), not set in the Dana Yad font. So the
+model and the checker never disagree, and he never copies a form that the checker then fails (anti-goal: never fail a
+correct word). The print model may stay in the print font (Sigalit) only for letters whose print stroke data matches the
+font's form; the builder checks each letter, and draws any letter that differs from the stroke data too (or all print
+letters, if that is simpler). Check especially ף ץ ק in handwriting. The same rule covers the hint's flash and the model
+that fades in at the end of a word. English: the Latin stroke data follows Andika's shapes (English Part 6), so the
+English model may use the font; the builder checks it the same way.
+
 **The end of every word.** When the last letter is written, the model word fades in above his word (also in copy, where
 it is there already), so that he sees his word under the right one. The picture bounces, the voice says the word, a star.
 
@@ -107,7 +116,7 @@ form, as for any wrong stroke.
 
 My call, for the parent's goal 4:
 - **Hebrew:** a round **script badge** beside the writing lines, at the start of the lines (the right side): a small cream
-  plate with one fixed sample letter, **א**, in the visit's script (Sigalit for print, Dana Yad for handwriting). It is
+  plate with one fixed sample letter, **א**, in the visit's script (drawn as the model is: see *How the model is drawn*). It is
   the same pair that the home path's two drawing stations show (`StationPic`, `glyph` and `hand`), so it is one symbol
   with one meaning across the game. It stays in all three steps, also in dictation, where nothing else shows the script.
 - On the **first word of each visit** the voice says the script (`write-print` or `write-hand`), and the badge glows on
@@ -160,7 +169,8 @@ A pause starts the same word again from its first slot (the drawing's resume rul
 
 - **3 words a visit** (my call), in both courses, also at the last stage. A word is several letters, so a visit is about
   as long as a drawing visit of 4 letters plus their marks, or a little longer.
-- **Order in the visit** (my call): the word at the lowest step first (a warm start), then the others.
+- **Order in the visit** (my call): the order of the picking priority below (copy and flash words first, a warm start;
+  the dictation or review word after them).
 - **Script (Hebrew):** a visit is in one script. The visits alternate: print, then handwriting, then print (the save keeps
   the last one). Handwriting comes at every stage where the screen is open, as the `draw-hand` screen does today. English:
   print always.
@@ -185,9 +195,16 @@ A pause starts the same word again from its first slot (the drawing's resume rul
   king, sink). A word of two-letter units (duck, fish, ring) has one slot per letter, as the written spell book does.
   So the English screen opens at **stage 2**, as the drawing's whole words do.
 - **Which words come** (my call, `logic/write.ts`, pure):
-  - At most **3 words in progress** (at copy or flash) per script. When fewer are in progress, one new word enters at
-    copy, shortest first (2-letter Hebrew words before 3, 3 before 4), at random within a length.
-  - A word in progress comes back in the next visit of its script until it moves on.
+  - **A visit's 3 words, in this priority** (my call, after the builder check):
+    1. up to **2 in-progress words** (at the copy or flash step), those he met longest ago first;
+    2. then **1 word due for dictation or review**: a word at the dictation step, or a known word whose rest is over;
+    3. then **new words** fill the visit (they enter at copy), shortest first (2-letter Hebrew words before 3, 3 before 4),
+       at random within a length.
+    If no dictation or review word is due, in-progress words and then new words fill its place. A word in progress comes
+    back in the next visit until it moves on.
+  - The step is kept **per word, shared across the scripts** (my call, after the builder check): a clean write in print or
+    in handwriting counts for the same word. So a word needs **6 clean writes** from copy to known (2 per step), across
+    any visits and scripts. The `ww:<word>:<script>` tallies stay per script, for the parent's table and the weak choice.
   - A word that he wrote cleanly 2 times in a row in dictation is **known**. It rests and comes back for one dictation
     write after 3 visits, then 8, then 20 (rule: growing and uneven gaps). A slip there puts it back to flash.
   - Never the same word twice in a visit, and not the word of the drawing visit just before in this cycle.
@@ -205,34 +222,40 @@ What one word counts as (my call):
 - **Messy:** 2 or more wrong strokes in the word, or the hand drew a stroke for him after `DRAW_TRIES`.
 - **Helped:** he used the hint (either level). Helped wins over messy.
 
-**Steps** (my call): a clean write adds 1 to the word's clean count; 2 clean writes in a row move it up a step (copy →
+**Steps** (my call): the step belongs to the word, in both scripts. A clean write adds 1 to the word's clean count; 2 clean writes in a row move it up a step (copy →
 flash → dictation → known). A messy or helped write moves it down one step (not below copy) and sets the count to 0. A
 messy write in copy stays in copy.
 
 **Tallies** (the save's `tallies`, through `recordAnswer`):
 - `ww:<word>:<script>`: right when clean, a miss when messy, `helped` when helped (counted apart, never as right: rule
   *Parent tracking*).
-- `sc:write`: the screen's tally (the mastery rules read it).
+- `sc:write`: the screen's tally, **one entry per word** (my call): clean = right; messy or helped = a miss. The mastery
+  rules read it, but they never halve or skip this screen (see *The run*).
 - `dr:<letter>:<script>` for each letter written in **flash or dictation** without a hint: a miss when that letter had 2 or
   more wrong strokes or a hand stroke. These are the same skill as the drawing screens (the letter's shape from memory),
   so a letter that he cannot write inside words gets more weight in the drawing. Copied letters are not recorded there
   (he sees the shape).
-- The stage pass: this screen does not count in it, in either course (my call; it is practice of what the stage teaches,
-  as the Hebrew drawing is).
+- **The stage pass** (my call, after the builder check). English: a write at the **dictation** step (also a known word's
+  review) counts in the stage pass and in the word's own features exactly as the English drawing's whole-word rounds do
+  today (`drawAnswer` with `asked`: `course.rounds.features(asked, 'draw')` and `isNewStageChoice`); clean is right,
+  messy or helped as the drawing counts them. Copy and flash writes do not count (he sees the word). Hebrew: never
+  counts (the screen is only at stage 4, the last stage, which does not pass).
 
 **The 1-in-5 rule.** The step rule puts each word at the step he can do; up after 2 clean, down after 1 slip. The builder
-checks with a simulation of the step rule (a child who slips at 30% at the step above his level and 10% at his level)
+checks with a simulation of the step rule and of the picking priority above (2 in progress, 1 dictation or review, new
+words to fill) (a child who slips at 30% at the step above his level and 10% at his level)
 that a visit's miss rate stays near 1 in 5, and changes "2 clean" to 3 if it does not.
 
 ## The save
 
-Both courses use Spell Quest's store factory, so one change serves both saves (`alef-spellquest`, `alef-english`):
-- `writeSteps?: Record<string, WriteRec>`, key `<word>:<script>`, with `WriteRec = { step: 'copy' | 'flash' | 'listen' | 'known'; clean: number; restUntil?: number }`
+Both courses use Spell Quest's store factory, so one change serves both saves (`alef-spellquest-he`, `alef-spellquest-en`):
+- `writeSteps?: Record<string, WriteRec>`, key `<word>` (one step per word, shared across the scripts), with `WriteRec = { step: 'copy' | 'flash' | 'listen' | 'known'; clean: number; restUntil?: number }`
   (`restUntil`: the write visit number when a known word comes back).
 - `writeVisits?: number` (the visits so far, for the rest gaps) and `writeScript?: 'print' | 'hand'` (the script of the
   last Hebrew visit).
-- Read as `{}`, `0` and `'hand'` (so the first visit is print) when missing: **no version change, no migration step**, as
-  for `drawHeld` and `drawRecent` (`saveFormat.ts` defaults). Old saves load as they are.
+- Optional fields, read as `{}`, `0` and `'hand'` (so the first visit is print) when missing: **no version change, no
+  migration step**, as for `drawRecent` (optional, read as `{}`); `drawHeld` has its default in the store's fresh save
+  (`store.ts`), and the new fields may have theirs there too. Old saves load as they are.
 - The progress reset of each course (`parent/reset.ts`, `english/parent/reset.ts`) clears the three fields.
 - The tallies `ww:` are new keys in `tallies`: no migration.
 
@@ -241,15 +264,19 @@ Both courses use Spell Quest's store factory, so one change serves both saves (`
 - **New screen id** `write` (`logic/predict.ts` `ScreenId`), its view `screen: 'write'`, its component
   `components/screens/WordWrite.tsx`, its policy (see *How it is built*).
 - **Place in the cycle** (my call): after the doors, before the spell book, in both courses.
-  - Hebrew `ORDER`: `… 'doors', 'write', 'spell', 'draw', 'draw-hand'`; `REHEARSE_ORDER`: `… 'ghosts', 'doors', 'write', 'spell'`.
+  - Hebrew: **only at stage 4**, in the rehearse cycle (my call, after the builder check): `REHEARSE_ORDER`:
+    `… 'ghosts', 'doors', 'write', 'spell'`. `ORDER` and `VISIT` (below stage 4) do not change.
   - English `EN_ORDER`: `… 'doors', 'write', 'spell', 'draw'`.
-- **When it opens:** Hebrew at stage 4, with the doors (writing a whole word after reading whole words; below stage 4 the
-  run is as today). English at stage 2 (above), and only when the word pool has a word: else the visit ends at once, as
-  the spell book's visit does when it has no round.
-- **Visit lengths:** 3 words in `VISIT`, `REHEARSE_VISIT` and `EN_VISIT`; 4 in `SESSION_LENGTH` (a session from the home
-  path: about the effort of 10 answers).
-- **The last stage:** `write` joins `HEBREW_STAGES.rehearse.keep` (never halved nor skipped by the mastery rules; the parent:
-  drawing is important now).
+- **When it opens:** Hebrew at stage 4 (writing a whole word after reading whole words; below stage 4 the run is as
+  today). English from stage 2, with an **explicit gate**: `enScreensOfStage` returns all of `EN_ORDER` at every stage
+  except the ghosts at stage 1, so it must also leave out `write` at stage 1. And only when the word pool has a word: else
+  the visit ends at once, as the spell book's visit does when it has no round.
+- **Visit lengths:** 3 words in `REHEARSE_VISIT` and `EN_VISIT`; 4 in `SESSION_LENGTH` (a session from the home path:
+  about the effort of 10 answers).
+- **Never halved nor skipped** (my call, after the builder check; the parent: drawing is important now, more is
+  welcome): the pass's mastery rules (`visitLength`, the skip in `nextOf`) never halve or skip `write`, in both courses
+  and at every stage. This is a keep of its own on the course's stages (for example `CourseStages.alwaysKeep: ScreenId[]`),
+  not tied to `rehearse`, which only Hebrew has.
 - **Run length** (rule: every screen comes up in a usual run): the screen costs no hearts, so it does not shorten a run;
   it makes a cycle about 3 minutes longer. Runs end on the broom; the next run starts after it (`runStart`), so the new
   screen comes up in the same runs as the doors. The builder re-runs the Hebrew and English run simulations and records
@@ -320,7 +347,7 @@ and the letter in the game's fonts. The home station's picture is drawn in code 
 
 ## Telemetry
 
-The events go to the course's own log (ADR 0004: `alef-spellquest` or `alef-english` telemetry) through the run's
+The events go to the course's own log (ADR 0004: `alef-spellquest-he-telemetry` or `alef-spellquest-en-telemetry`) through the run's
 `track`, in the compact form of ADR 0007 (a new key list gets its own schema; nothing else changes).
 - `write-start {word, script, step, letters}`: a word's board is up (`letters`: the plain spelling).
 - `draw-stroke {…as today, screen: 'write', box}`: each judged stroke, the drawing's event with the slot's index. One
@@ -339,8 +366,8 @@ The events go to the course's own log (ADR 0004: `alef-spellquest` or `alef-engl
 ## Parent area
 
 - **Hebrew section** (`src/spellquest/parent/Settings.tsx`) and **English section** (`english/parent/`): a table "Word
-  writing": each word that he has met, per script, with its step (copy / from a short look / from dictation / known), its
-  clean writes out of its writes, and its helped writes. The words are shown in their script (parent text may show
+  writing": each word that he has met, with its step (copy / from a short look / from dictation / known; one step for
+  both scripts), and per script (from the `ww:` tallies) its clean writes out of its writes and its helped writes. The words are shown in their script (parent text may show
   Hebrew and Latin). Known words go to the end.
 - The drawing setting's explanation gets one sentence (rule: a label that a parent understands): "Drawing screens in the
   game: … and a word-writing screen after the doors: he copies a short word, then writes it after a short look, then from
@@ -362,8 +389,11 @@ The events go to the course's own log (ADR 0004: `alef-spellquest` or `alef-engl
 ## How it is built (approach A)
 
 - **One letter per slot, judged per letter**, on the drawing's parts: the stroke data (27 Hebrew letters with the finals,
-  52 Latin), `LetterChecker`, the glowing hand (`StrokeAnim`), the writing lines and the fonts (`DRAW_FONT`: Sigalit and
-  Dana Yad; the English writing font). Hebrew handwriting letters are not joined, so a slot per letter fits both scripts.
+  52 Latin), `LetterChecker`, the glowing hand (`StrokeAnim`), the writing lines, and the stroke data again for the
+  model (see *How the model is drawn*; `DRAW_FONT` only where a letter's font form matches its stroke data). Hebrew handwriting letters are not joined, so a slot per letter fits both scripts.
+- **The nearest existing part:** the English spell book's written mode (`policies/spellWrite.ts` on
+  `policies/latinRow.ts`, stage 4 on) already writes a whole word, one box per letter, each judged by its own checker. It
+  is the nearest existing multi-letter row, and the plan may build on it.
 - **The row:** the Latin row rules (`policies/latinRow.ts`: a checker per box, the box offsets, a verdict restyles the
   strokes, marks owed) become a row for both directions. The builder moves them to a neutral name (for example
   `policies/letterRow.ts`) and adds the direction; `drawLayout.ts` gets a Hebrew row layout (slots right to left, the
@@ -403,9 +433,11 @@ mark, and a weak slot in each stage-4 drawing visit, chosen by `dr:` and `dm:`).
   a letter that he fails inside words (for example ק in קוף) can become the drawing's weak word. That is wanted: the
   drawing then teaches its strokes alone.
 - The tuning's answers say "whole-word drawing comes as a separate minigame, with its own design": this is that design.
-- Both change `course/__snapshots__/hebrewBaseline.test.ts.snap` (this design changes the stage-4 cycle order). Build this
-  after the tuning is merged into the branch, and update the snapshot once, on purpose, with a line in the commit. The
-  English baseline moves only by the new screen in `EN_ORDER`.
+- **Order of work:** the tuning is designed but not built yet. Build this design after the tuning's task B2
+  (`policies/draw.ts`, `logic/draw.ts`), which it reads (the `dr:` weights) and which touches the same drawing files.
+- Both change `course/__snapshots__/hebrewBaseline.test.ts.snap` (this design changes the stage-4 cycle order): update the
+  snapshot once, on purpose, with a line in the commit. There is no English baseline snapshot; the English cycle's tests
+  (`course/course.test.ts`, `english/logic/stages.test.ts`) change by the new screen in `EN_ORDER`.
 - The English drawing keeps its whole-word rounds (30% of the rounds from stage 2, `english/logic/draw.ts`) unless the
   parent answers open question 2.
 
@@ -415,8 +447,10 @@ Each task runs `npx vitest related --run <files>` and `npx tsc --noEmit`.
 - `logic/write.test.ts` (pure): the step rule (2 clean up; messy or helped down; not below copy; known after 2 clean
   dictations; the rest gaps 3, 8, 20 and a slip back to flash); clean, messy and helped from counts; the Hebrew pool (35
   words, 2–4 letters, `plain` for אוהל, the finals of עין עץ קוף as final forms); the English pool by stage and by letters
-  written alone (none at stage 1; duck from stage 4); 3 in progress at most; shortest new word first; no repeat in a
-  visit; not the drawing's last word.
+  written alone (none at stage 1; duck from stage 4); the picking priority (up to 2 in progress, 1 dictation or review
+  word, new words to fill; the fill when none is due); the step shared across scripts (6 clean writes from copy to
+  known, in any mix of scripts); shortest new word first; no repeat in a visit; not the drawing's last word; the English
+  stage pass only at the dictation step (features and `isNewStageChoice` as the drawing's whole words).
 - `policies/write.test.ts`: copy, flash and dictation flows; the flash fades at 2 s or at the first pen-down; hint level 1
   and 2, and the first tap in copy goes to level 2; a hint goes at pen-down; no auto hint, the glow at 16 s; per-slot
   checkers right to left (Hebrew) and left to right (English); a wrong stroke shown by the hand, `DRAW_TRIES`; a נ in a ן
@@ -424,9 +458,11 @@ Each task runs `npx vitest related --run <files>` and `npx tsc --noEmit`.
 - `logic/drawLayout.test.ts`: the Hebrew row (slots by measured width, right to left, the descender room of ן ף ץ, the
   longest word fits at phone size and the slots stay at least 56 CSS px, the badge and the model row clear of the slots).
 - Run tests: `writeRun.test.tsx` (Hebrew) and `english/writeRun.test.tsx`, with the helpers of `useRun.test.tsx`: a visit
-  of 3 words, a star per word, no heart lost, the step saved, the resume after a pause, print then handwriting visits.
+  of 3 words, a star per word, no heart lost, the step saved, the resume after a pause, print then handwriting visits;
+  the model's letters are the stroke data's paths (handwriting ף ץ ק).
 - `logic/run.test.ts`, `policies/pass.test.ts`, `course/seam.test.ts`, `course/course.test.ts`: the order with the screen;
-  drawing off removes it; below stage 4 (Hebrew) and at stage 1 (English) it is not there; `rehearse.keep`.
+  drawing off removes it; below stage 4 (Hebrew, `ORDER` unchanged) and at stage 1 (English, the explicit gate in
+  `enScreensOfStage`) it is not there; never halved nor skipped, in both courses (the keep that is not `rehearse`).
 - A production-flag test (as `hebrewSpellGate.test.tsx`): with `WORD_WRITE_AVAILABLE` false, no `write` in the cycle, the
   home path, the station link or the gallery.
 - `store.test.ts`: a save without the new fields loads with the defaults; reset clears them.
@@ -451,7 +487,7 @@ Each task runs `npx vitest related --run <files>` and `npx tsc --noEmit`.
 - **music-and-sound.md:** no music while he writes; no new sound; `stroke` and `drawn` keep their meaning; a sound rings
   before the word plays.
 - **visuals.md:** the learning content (slots, model) is the largest element; parts placed by measured widths, the longest
-  word checked at phone size; fonts loaded before the screen (Sigalit, Dana Yad, the English font); no nikkud look-alike
+  word checked at phone size; fonts loaded before the screen (Sigalit, the English font); the handwriting model is drawn from the stroke data; no nikkud look-alike
   added (Hebrew words have no marks); the model's fade is a fade, not a jump.
 - **art-generation.md:** no new art; nothing to generate; the badge and the station picture are built from the game's
   parts and fonts.
