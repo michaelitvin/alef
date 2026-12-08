@@ -123,5 +123,4 @@ fresh save that misses twice at stage 4.
 
 - The English fast-forward ("first 5 new answers right") stays.
 - Drawing: no longer visits. Whole-word drawing comes as a separate minigame, with its own design (not in this one).
-- His current stage: open (whether to run the placement again, or set stage 4 in the Level box; both seed the same
-  tallies, see `Level.tsx` and `seedAfterPlacement`).
+- His current stage: the parent runs the placement again (parent area, "Run the placement again") after task A ships.
