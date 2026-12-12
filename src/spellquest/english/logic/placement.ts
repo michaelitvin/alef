@@ -86,7 +86,12 @@ export function stepPlacement(s: PlacementState, right: boolean, ready: number[]
     return go({ ...st, jumped }, to)
   }
 
-  if (right) return go(st, c.right >= 2 ? stage + 1 : stage)
+  if (right) {
+    if (c.right < 2) return go(st, stage)
+    // 2 right here, and the stage above has 2 wrong: that stage is a ceiling, so it is his level
+    if ((st.counts[stage + 1]?.wrong ?? 0) >= 2) return found(st, stage + 1)
+    return go(st, stage + 1)
+  }
   if (c.wrong < 2) return go(st, stage)
   if (stage === lo || (st.counts[stage - 1]?.right ?? 0) > 0) return found(st, stage)
   return go(st, stage - 1)
