@@ -500,6 +500,10 @@ fact for item `ww:<word>:<script>`: right = `clean`, `helped` counted apart, mes
 - [ ] **Step 6: Commit** `Word writing: the write screen in both cycles, its gate and the course seam` with a line
   "Hebrew baseline snapshot updated on purpose: stage 4 ends with write".
 
+> **Note from Task 4 (done, task/ww-t4 8899179):** register a `write` entry in `STAGE_CONTENT_TOP` with top =
+> `BOARD.top + 10` (185); `writeLayout` assumes that stage scale (the 56 px slot rule for `jumping` holds only there).
+> `latinLayout` gained an optional `minW`.
+
 ### Task 9: The screen component — `WordWrite.tsx` (M)
 
 **Files:**
