@@ -999,7 +999,7 @@
   },
   {
    "key": "spellbook",
-   "file": "src/spellquest/english/assets/img/s-book.webp",
+   "file": "src/spellquest/assets/img/s-book.webp",
    "take": "cut/spellbook.webp",
    "source_sha256": "31c7af6f8ef1bc1356566aa04149fa204e9379c317586c955e8e3a985751197c",
    "caption": "spell book",

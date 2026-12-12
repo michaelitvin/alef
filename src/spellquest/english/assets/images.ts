@@ -4,16 +4,12 @@ import { IMAGES } from '../../assets/images'
 /** the pictures that never turn green: the monsters, bosses, merchant, potion, coins, hearts, stars and the picture words */
 const STAYS = /^(boss-|merchant-|pw-|word-|s-potion|coin|heart|star)/
 
-/** the green files that have no Spell Quest picture: English Spell Quest's own sprites */
-const ONLY_GREEN = ['s-book']
-
 /**
  * `base` with each green file of the same key in its place (a key with no green file keeps the base's); a picture that
- * stays is never replaced. A green file with no key in `base` is added (`ONLY_GREEN`).
+ * stays is never replaced.
  */
 export function greenImages(base: Record<string, string>, green: Record<string, string>): Record<string, string> {
-  const own = Object.entries(green).filter(([k]) => ONLY_GREEN.includes(k) && !(k in base))
-  return { ...Object.fromEntries(Object.entries(base).map(([k, url]) => [k, STAYS.test(k) ? url : green[k] ?? url])), ...Object.fromEntries(own) }
+  return Object.fromEntries(Object.entries(base).map(([k, url]) => [k, STAYS.test(k) ? url : green[k] ?? url]))
 }
 
 const GREEN: Record<string, string> = Object.fromEntries(

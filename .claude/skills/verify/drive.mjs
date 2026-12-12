@@ -11,9 +11,6 @@
 //   ALEF_VERIFY_ONLY a comma-separated list of checks to run (default: all; the names are in CHECKS below)
 //   ALEF_VERIFY_SIZES a comma-separated list of sizes to run (default: every size not marked optIn; the names are in
 //                    VIEWPORTS and FIT_VIEWPORTS below)
-// The English fit check (spellquestEnFit) needs the staging verify build (ALEF_STAGING=1): elsewhere the English page is
-// closed, and the check is skipped.
-//
 // Every run opens its own browser context and closes it in a finally, also when a check fails or throws, on Ctrl-C
 // and at the deadline: a tab left open on a shared browser keeps animating and eats its CPU. It never closes a browser
 // it did not launch.
@@ -1254,8 +1251,6 @@ const CHECKS = {
   },
 
   async spellquestEnFit(page, base, vp, note) {
-    // the English page is open only on staging (src/spellquest/english/available.ts)
-    if (!base.endsWith('/staging/')) throw new Skip('the English page needs the staging verify build (ALEF_STAGING=1)')
     const problems = []
     const report = (screen, r, extra = '') => {
       const orbs = [...r.seen.values()].filter((v) => 'ring' in v)

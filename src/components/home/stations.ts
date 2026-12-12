@@ -6,7 +6,6 @@ import type { SpellQuestSave } from '../../spellquest/store'
 import { SAVE_VERSION, migrateSave } from '../../spellquest/saveFormat'
 import { openScreens } from '../../spellquest/station'
 import { rating, screenRecent } from '../../spellquest/logic/mastery'
-import { HEBREW_SPELL_AVAILABLE } from '../../shared/hebrewSpell'
 import { useProgressStore } from '../../stores/progressStore'
 import { SPELLQUEST_HE_SAVE_KEY } from '../../shared/saveKeys'
 import { readSaveValue } from '../../shared/keyMigration'
@@ -31,8 +30,8 @@ const ALL_STATIONS: Station[] = [
   { id: 'draw-hand', learn: 'אותיות כתב יד', pic: 'hand' },
 ]
 
-/** the Hebrew path's stations: the spell book only where it is out (src/shared/hebrewSpell.ts) */
-const STATIONS = ALL_STATIONS.filter((s) => s.id !== 'spell' || HEBREW_SPELL_AVAILABLE)
+/** the Hebrew path's stations */
+const STATIONS = ALL_STATIONS
 
 // ---- the state of the path, read from the saves (the home never creates or writes the Spell Quest save)
 

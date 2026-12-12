@@ -391,6 +391,13 @@
    "reference": "the tower's style sheet B (host-local)",
    "model": "gemini-3-pro-image",
    "post": "2026-11-25: magenta keyed with proc.py + dehalo.py, then every enclosed magenta pixel keyed out, cropped, 420 px high, WebP q88 (take v3 of 3; the parent chose v3 on 2026-11-25)"
+  },
+  {
+   "name": "s-book",
+   "prompt": "Shared with English Spell Quest: the request is the 'spellbook' entry of asset-sources/spellquest/english/pictures.json.",
+   "reference": "the style anchor sheet and a glow reference (host-local)",
+   "model": "gemini-2.5-flash-image",
+   "post": "2026-12-12: the same file now serves both courses (moved from the English folder to src/spellquest/assets/img/); no new picture"
   }
  ]
 }
