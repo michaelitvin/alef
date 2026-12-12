@@ -8137,6 +8137,167 @@
     "seed": 1
    },
    "earlier_takes": null
+  },
+  {
+   "id": "demo-spell-1",
+   "kind": "tts",
+   "file": "src/spellquest/assets/audio/voice/demo-spell-1.mp3",
+   "where": "Spell book, first visit: after the word, while the hand drops its first tile",
+   "caption": "בּוֹא נִכְתֹּב אֶת הַמִּלָּה בַּסֵּפֶר: תִּגְרֹר לְכָל קֻפְסָה אֶת הַחֵלֶק שֶׁלָּהּ, לְפִי הַסֵּדֶר.",
+   "take": "clips/demo-spell-1/v2.mp3",
+   "request": {
+    "text": "[warmly] בּוֹא נִכְתֹּב אֶת הַמִּלָּה בַּסֵּפֶר: תִּגְרֹר לְכָל קֻפְסָה אֶת הַחֵלֶק שֶׁלָּהּ, לְפִי הַסֵּדֶר.",
+    "model_id": "eleven_v4",
+    "language_code": "he",
+    "voice_settings": {
+     "stability": 0.5
+    },
+    "seed": 101
+   },
+   "earlier_takes": [
+    {
+     "file": "clips/demo-spell-1/v1.mp3",
+     "seed": 1
+    }
+   ]
+  },
+  {
+   "id": "demo-spell-1-f",
+   "kind": "tts",
+   "file": "src/spellquest/assets/audio/voice/demo-spell-1-f.mp3",
+   "where": "Spell book, first visit: after the word, while the hand drops its first tile — when a girl plays",
+   "caption": "בּוֹאִי נִכְתֹּב אֶת הַמִּלָּה בַּסֵּפֶר: תִּגְרְרִי לְכָל קֻפְסָה אֶת הַחֵלֶק שֶׁלָּהּ, לְפִי הַסֵּדֶר.",
+   "take": "clips/demo-spell-1-f/v2.mp3",
+   "request": {
+    "text": "[warmly] בּוֹאִי נִכְתֹּב אֶת הַמִּלָּה בַּסֵּפֶר: תִּגְרְרִי לְכָל קֻפְסָה אֶת הַחֵלֶק שֶׁלָּהּ, לְפִי הַסֵּדֶר.",
+    "model_id": "eleven_v4",
+    "language_code": "he",
+    "voice_settings": {
+     "stability": 0.5
+    },
+    "seed": 101
+   },
+   "earlier_takes": [
+    {
+     "file": "clips/demo-spell-1-f/v1.mp3",
+     "seed": 1
+    }
+   ]
+  },
+  {
+   "id": "q-spell-1",
+   "kind": "tts",
+   "file": "src/spellquest/assets/audio/voice/q-spell-1.mp3",
+   "where": "Spell book, when he waits: then the word",
+   "caption": "תִּכְתֹּב אֶת הַמִּלָּה:",
+   "take": "clips/q-spell-1/v2.mp3",
+   "request": {
+    "text": "[warmly] תִּכְתֹּב אֶת הַמִּלָּה:",
+    "model_id": "eleven_v4",
+    "language_code": "he",
+    "voice_settings": {
+     "stability": 0.5
+    },
+    "seed": 101
+   },
+   "earlier_takes": [
+    {
+     "file": "clips/q-spell-1/v1.mp3",
+     "seed": 1
+    }
+   ]
+  },
+  {
+   "id": "q-spell-1-f",
+   "kind": "tts",
+   "file": "src/spellquest/assets/audio/voice/q-spell-1-f.mp3",
+   "where": "Spell book, when he waits: then the word — when a girl plays",
+   "caption": "תִּכְתְּבִי אֶת הַמִּלָּה:",
+   "take": "clips/q-spell-1-f/v2.mp3",
+   "request": {
+    "text": "[warmly] תִּכְתְּבִי אֶת הַמִּלָּה:",
+    "model_id": "eleven_v4",
+    "language_code": "he",
+    "voice_settings": {
+     "stability": 0.5
+    },
+    "seed": 101
+   },
+   "earlier_takes": [
+    {
+     "file": "clips/q-spell-1-f/v1.mp3",
+     "seed": 1
+    }
+   ]
+  },
+  {
+   "id": "q-spell-2",
+   "kind": "tts",
+   "file": "src/spellquest/assets/audio/voice/q-spell-2.mp3",
+   "where": "Spell book, when he waits: then the word",
+   "caption": "בּוֹא נִכְתֹּב אֶת הַמִּלָּה:",
+   "take": "clips/q-spell-2/v2.mp3",
+   "request": {
+    "text": "[warmly] בּוֹא נִכְתֹּב אֶת הַמִּלָּה:",
+    "model_id": "eleven_v4",
+    "language_code": "he",
+    "voice_settings": {
+     "stability": 0.5
+    },
+    "seed": 101
+   },
+   "earlier_takes": [
+    {
+     "file": "clips/q-spell-2/v1.mp3",
+     "seed": 1
+    }
+   ]
+  },
+  {
+   "id": "q-spell-2-f",
+   "kind": "tts",
+   "file": "src/spellquest/assets/audio/voice/q-spell-2-f.mp3",
+   "where": "Spell book, when he waits: then the word — when a girl plays",
+   "caption": "בּוֹאִי נִכְתֹּב אֶת הַמִּלָּה:",
+   "take": "clips/q-spell-2-f/v2.mp3",
+   "request": {
+    "text": "[warmly] בּוֹאִי נִכְתֹּב אֶת הַמִּלָּה:",
+    "model_id": "eleven_v4",
+    "language_code": "he",
+    "voice_settings": {
+     "stability": 0.5
+    },
+    "seed": 101
+   },
+   "earlier_takes": [
+    {
+     "file": "clips/q-spell-2-f/v1.mp3",
+     "seed": 1
+    }
+   ]
+  },
+  {
+   "id": "q-spell-3",
+   "kind": "tts",
+   "file": "src/spellquest/assets/audio/voice/q-spell-3.mp3",
+   "where": "Spell book, when he waits: then the word",
+   "caption": "אֵיךְ כּוֹתְבִים אֶת הַמִּלָּה:",
+   "take": "clips/q-spell-3/v2.mp3",
+   "request": {
+    "text": "[warmly] אֵיךְ כּוֹתְבִים אֶת הַמִּלָּה:",
+    "model_id": "eleven_v4",
+    "language_code": "he",
+    "voice_settings": {
+     "stability": 0.5
+    },
+    "seed": 101
+   },
+   "earlier_takes": [
+    {
+     "file": "clips/q-spell-3/v1.mp3",
+     "seed": 1
+    }
+   ]
   }
  ]
 }

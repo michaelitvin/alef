@@ -33,7 +33,7 @@ export function StationPic({ id, size }: { id: ScreenId; size?: number }) {
     )
   }
   if (id === 'spell') {
-    // the spell book has no art yet (s-book): an open book, drawn as on its screen
+    // the home card's open book, drawn small (the spell book screen uses the s-book picture)
     return (
       <svg data-pic="book" viewBox="0 0 120 80" style={{ width: box, height: box }} aria-hidden>
         <rect x="4" y="10" width="112" height="62" rx="8" fill="#5a2d82" stroke="#2a1145" strokeWidth="3" />

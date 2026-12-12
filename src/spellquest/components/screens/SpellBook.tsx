@@ -21,8 +21,8 @@ import { Orb, type PickState } from '../Orb'
 import { Stage, type Dir, type Phase } from './Stage'
 
 /**
- * Where the book's parts go, in stage units. With the book's picture (English Spell Quest's `s-book`, drawn a little wider
- * than it is) the pages are the cream paper of the picture, as fractions of the book; without it (Spell Quest) they are the two
+ * Where the book's parts go, in stage units. With the book's picture (`s-book`, drawn a little wider than it is,
+ * in both courses) the pages are the cream paper of the picture, as fractions of the book; without it they are the two
  * drawn pages, and the old values stay as they were. A written word (English only) has its slate in `SPELL_BOARD`.
  */
 export interface BookGeometry {
