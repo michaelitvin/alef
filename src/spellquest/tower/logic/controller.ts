@@ -52,6 +52,8 @@ export interface TowerEmbedded {
   onMega?: (markId: string) => void
   /** no מגה spell in this visit (a placement check has no help): never announced, a lightning tap does nothing */
   megaOff?: boolean
+  /** the marks he gets wrong most (the Hebrew run at its last stage): `makeRound` takes one in `WEAK_SHARE` of the rounds */
+  weakMarks?: readonly string[]
   /** the מגה charge at the visit's start (the run keeps it from its last visit) */
   mega?: number
   /** the מגה charge changed: the run keeps it for its next visit */
@@ -488,6 +490,7 @@ export class TowerController {
       id: this.nextId++, wave: next.wave, kills: s.kills, boss: next.boss, rng: this.rng,
       lifetime: byMark, recent, confusions,
       bossStart: next.boss ? this.bossStart : undefined, cover: !!this.emb.placement,
+      ...(this.emb.weakMarks?.length ? { weak: this.emb.weakMarks } : {}),
     })
     if (!r.boss) {
       const now = this.owedNow

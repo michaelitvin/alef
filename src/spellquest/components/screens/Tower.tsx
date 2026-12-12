@@ -92,7 +92,7 @@ export function Tower({ view, paused, dry, onAnswer, onDone, onWaveEnd, onMega, 
       // (the third argument only when helped, so that every other answer is reported as it always was)
       onAnswerRound: tower?.facts ? (r, round, helped) => (helped ? onAnswer(r, round.target.id, round, helped) : onAnswer(r, round.target.id, round)) : undefined,
       placement: !dry && !!view.placement, onWaveEnd: dry ? undefined : onWaveEnd,
-      mega: view.mega, onMega, onCharge, megaOff: !!placing,
+      mega: view.mega, weakMarks: view.weak, onMega, onCharge, megaOff: !!placing,
     },
     // the tower's events go to the course's log (via: 'tower'), in its run (ADR 0004; Hebrew: Spell Quest's)
     telemetry: dry ? NO_TELEMETRY : course?.telemetry ?? spellQuestTelemetry,

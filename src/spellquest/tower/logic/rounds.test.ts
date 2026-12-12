@@ -192,3 +192,25 @@ describe('directional confusion', () => {
     expect(rs.some((r) => r.type === 'C')).toBe(true)
   })
 })
+
+describe('makeRound with weak marks (the Hebrew run at its last stage)', () => {
+  const lcg = (seed: number) => { let s = seed; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 } }
+  const share = (weak?: string[]) => {
+    const rng = lcg(7)
+    let hit = 0
+    const n = 2000
+    for (let i = 0; i < n; i++) if (makeRound({ id: i, wave: 4, boss: false, rng, lifetime: {}, ...(weak ? { weak } : {}) }).target.id === 'tzeire') hit++
+    return hit / n
+  }
+  it('asks a weak mark in about WEAK_SHARE of the rounds, more often than without', () => {
+    expect(share(['tzeire'])).toBeGreaterThan(share() + 0.2)
+    expect(share(['tzeire'])).toBeGreaterThan(0.3)
+  })
+  it('an empty option is the old choice (same rng, same rounds)', () => {
+    const run = (weak?: string[]) => {
+      const rng = lcg(3)
+      return Array.from({ length: 50 }, (_, i) => makeRound({ id: i, wave: 4, boss: false, rng, lifetime: {}, ...(weak ? { weak } : {}) }).target.id)
+    }
+    expect(run([])).toEqual(run())
+  })
+})
