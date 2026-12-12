@@ -46,7 +46,10 @@
 - This voice often puts the wrong stress on feminine future verbs (תִּתְפְּסִי, תִּגְרְרִי, תִּזְרְקִי were said "titPEsi",
   "tigREri", "tizREki") and says the ־ְתְּ past forms as the masculine ("nitsachta"). Prefer a neutral wording: the first
   person plural ("נִצַּחְנוּ אֶת הַמִּפְלֶצֶת"), "בּוֹאִי נִתְפֹּס", or a feminine form that the voice says right ("אַתְּ אַלּוּפָה").
-  A plain spelling or a meteg on the last syllable (תִּגְרְרִֽי) can fix a future verb. Keep the final-ט trick ("ניצחט") only
+  A plain spelling or a meteg on the last syllable (תִּגְרְרִֽי) can fix a future verb.
+  Example (Hebrew Spell Quest): תִּכְתְּבִי was said "tichTEvi" (parent rejected it). With the meteg, תִּכְתְּבִֽי, the stress was on
+  the last syllable. A transliteration check that marks the stress in capitals confirmed it, and also showed the wrong stress
+  of the rejected take. Keep the final-ט trick ("ניצחט") only
   when the parent approves the take: he heard it as "Nitshat". Example (Hebrew Spell Quest).
 
 ## Punctuation

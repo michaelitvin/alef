@@ -8213,20 +8213,41 @@
    "file": "src/spellquest/assets/audio/voice/q-spell-1-f.mp3",
    "where": "Spell book, when he waits: then the word — when a girl plays",
    "caption": "תִּכְתְּבִי אֶת הַמִּלָּה:",
-   "take": "clips/q-spell-1-f/v2.mp3",
+   "take": "clips/q-spell-1-f/v3.mp3",
    "request": {
-    "text": "[warmly] תִּכְתְּבִי אֶת הַמִּלָּה:",
+    "text": "[warmly] תִּכְתְּבִֽי אֶת הַמִּלָּה:",
     "model_id": "eleven_v4",
     "language_code": "he",
     "voice_settings": {
      "stability": 0.5
     },
-    "seed": 101
+    "seed": 102
    },
    "earlier_takes": [
     {
      "file": "clips/q-spell-1-f/v1.mp3",
      "seed": 1
+    },
+    {
+     "file": "clips/q-spell-1-f/v2.mp3",
+     "seed": 101,
+     "rejected": "wrong stress: tich-TE-vi"
+    },
+    {
+     "file": "clips/q-spell-1-f/v4.mp3",
+     "seed": 103,
+     "text": "[warmly] תכתבי אֶת הַמִּלָּה:"
+    },
+    {
+     "file": "clips/q-spell-1-f/v5.mp3",
+     "seed": 104,
+     "text": "[warmly] תִּכְתְּבִֽי אֶת הַמִּלָּ֑ה:"
+    },
+    {
+     "file": "clips/q-spell-1-f/v6.mp3",
+     "seed": 105,
+     "text": "[warmly] תִּכְתְּבִֽי אֶת הַמִּלָּה:",
+     "stability": 0.4
     }
    ]
   },
