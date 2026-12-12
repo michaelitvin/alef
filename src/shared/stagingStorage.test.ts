@@ -100,20 +100,21 @@ describe('staging storage (keeps staging saves apart from production saves)', ()
       localStorage.setItem('staging:alef-progress', 'staging')
     }
 
-    it('downloads exactly the unprefixed keys, byte-equal, and changes no key', () => {
+    it('downloads every key, the real game’s and staging’s, byte-equal, and changes no key', () => {
       seed()
-      const real = () => Object.fromEntries(Object.entries({ ...localStorage }).filter(([k]) => !k.startsWith('staging:'))) // staging's own key migration may write its marker
-      const before = real()
+      const before = { ...localStorage }
       const { win, download } = setup('https://example.test/alef/staging/?export-prod')
       installStagingStorage(win, () => {}, download)
       expect(download).toHaveBeenCalledOnce()
       const [json, name] = download.mock.calls[0]
       const o = JSON.parse(json)
-      expect(o).toMatchObject({ v: 1, kind: 'alef-prod-storage', userAgent: 'UA' })
+      expect(o).toMatchObject({ v: 1, kind: 'alef-storage', userAgent: 'UA' })
       expect(Object.keys(o).sort()).toEqual(['exportedAt', 'keys', 'kind', 'userAgent', 'v'])
-      expect(o.keys).toEqual({ 'alef-progress': '{"a":1}', 'alef-spellquest-telemetry': 'H4sI\u00e9 raw' })
-      expect(name).toMatch(/^alef-prod-storage-\d{4}-\d{2}-\d{2}\.json$/)
-      expect(real()).toEqual(before)
+      expect(o.keys).toEqual({ 'alef-progress': '{"a":1}', 'alef-spellquest-telemetry': 'H4sI\u00e9 raw', 'staging:alef-progress': 'staging' })
+      expect(name).toMatch(/^alef-storage-\d{4}-\d{2}-\d{2}\.json$/)
+      const real = () => Object.fromEntries(Object.entries({ ...localStorage }).filter(([k]) => !k.startsWith('staging:')))
+      expect(real()).toEqual(Object.fromEntries(Object.entries(before).filter(([k]) => !k.startsWith('staging:'))))
+      expect(localStorage.getItem('staging:alef-progress')).toBe('staging')
       expect((win.history.replaceState as ReturnType<typeof vi.fn>).mock.calls[0][2].toString()).not.toContain('export-prod')
     })
 
