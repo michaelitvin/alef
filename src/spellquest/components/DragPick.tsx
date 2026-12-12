@@ -3,6 +3,7 @@
 // The demo moves the choice with the hand (rule): `demo` is the fraction of the way to `to`.
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { toStage } from './screens/Stage'
+import { leadLegs } from './DemoHand'
 
 const MOVE_PX = 20
 
@@ -13,6 +14,17 @@ const MOVE_PX = 20
 export const TouchAnswer = createContext<((by: 'answer' | 'pen') => void) | null>(null)
 export const useTouchAnswer = () => useContext(TouchAnswer)
 
+/**
+ * The demo's transform: the choice moves with the hand (t 0..1). With `s` (the plate that hovers over the English box row)
+ * it also shrinks about its middle `at`, and it moves first up or down to the row's height, then across: the straight way
+ * would drag it over the row's boxes.
+ */
+export function demoTransform(d: { t: number; dx: number; dy: number; s?: number; at?: { x: number; y: number } }): string {
+  if (d.s === undefined || !d.at) return `translate(${d.dx * d.t} ${d.dy * d.t})`
+  const l = leadLegs(d.t)
+  return `translate(${d.dx * l.x} ${d.dy * l.y}) translate(${d.at.x} ${d.at.y}) scale(${1 + (d.s - 1) * d.t}) translate(${-d.at.x} ${-d.at.y})`
+}
+
 export function DragPick(p: {
   enabled: boolean
   /** the drop zone, in stage coordinates of the finger */
@@ -21,7 +33,7 @@ export function DragPick(p: {
   onPick: (q?: { x: number; y: number }) => void
   children: ReactNode
   /** demo: how far (0–1) the choice has moved from its place toward `to` (dx, dy in stage units) */
-  demo?: { t: number; dx: number; dy: number }
+  demo?: { t: number; dx: number; dy: number; /** the end scale about `at` (the plate's middle), reached with t; default 1 */ s?: number; at?: { x: number; y: number } }
   attrs?: Record<string, string>
   /** the drag: the finger's stage point while the choice is held (from finger-down), null when it is let go or cancelled */
   onDrag?: (q: { x: number; y: number } | null) => void
@@ -29,7 +41,7 @@ export function DragPick(p: {
   const touch = useTouchAnswer()
   const [d, setD] = useState<{ id: number; sx: number; sy: number; dx: number; dy: number; moved: boolean } | null>(null)
   const at = (e: React.PointerEvent) => toStage(e.currentTarget as Element, e.clientX, e.clientY)
-  const tx = d ? `translate(${d.dx} ${d.dy})` : p.demo ? `translate(${p.demo.dx * p.demo.t} ${p.demo.dy * p.demo.t})` : undefined
+  const tx = d ? `translate(${d.dx} ${d.dy})` : p.demo ? demoTransform(p.demo) : undefined
   return (
     <g {...p.attrs} transform={tx} style={{ cursor: p.enabled ? 'grab' : 'default' }}
       onPointerDown={(e) => {

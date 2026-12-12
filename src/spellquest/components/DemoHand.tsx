@@ -2,8 +2,16 @@
 // `onMove(t)` lets the dragged object follow (t from 0 to 1); `onDone` fires at the end.
 import { useEffect, useState } from 'react'
 
+/**
+ * The "lead" way (the plate over the English box row): first up or down to the end's height, then across, so the dragged
+ * thing never goes over the row's boxes on the way. The fraction of the way done in y and in x at t.
+ */
+export const leadLegs = (t: number) => ({ y: Math.min(1, t * 2), x: Math.max(0, t * 2 - 1) })
+
 /** `loop`: repeat the gesture (with a short rest) while the demo's words play. */
-export function DemoHand(p: { from: { x: number; y: number }; to: { x: number; y: number }; durationMs: number; onMove?: (t: number) => void; onDone: () => void; loop?: boolean }) {
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
+
+export function DemoHand(p: { from: { x: number; y: number }; to: { x: number; y: number }; durationMs: number; onMove?: (t: number) => void; onDone: () => void; loop?: boolean; /** move in two legs (leadLegs) */ lead?: boolean }) {
   const [t, setT] = useState(0)
   useEffect(() => {
     let start = performance.now()
@@ -13,7 +21,7 @@ export function DemoHand(p: { from: { x: number; y: number }; to: { x: number; y
     const step = (now: number) => {
       const k = Math.min(1, (now - start) / p.durationMs)
       setT(k)
-      p.onMove?.(k)
+      p.onMove?.(ease(k))  // the object follows the hand's own pace
       if (k < 1) raf = requestAnimationFrame(step)
       else if (p.loop) {
         if (now - start >= p.durationMs + REST) start = now
@@ -25,9 +33,10 @@ export function DemoHand(p: { from: { x: number; y: number }; to: { x: number; y
     // the demo runs once per mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
-  const x = p.from.x + (p.to.x - p.from.x) * e
-  const y = p.from.y + (p.to.y - p.from.y) * e
+  const e = ease(t)
+  const legs = p.lead ? leadLegs(e) : { x: e, y: e }
+  const x = p.from.x + (p.to.x - p.from.x) * legs.x
+  const y = p.from.y + (p.to.y - p.from.y) * legs.y
   return <HandShape x={x} y={y} />
 }
 

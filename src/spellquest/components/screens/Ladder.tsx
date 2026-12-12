@@ -356,7 +356,7 @@ export function Ladder(p: {
             onPick={(q) => (change && !change.marked && q ? p.onPick(c.id, dropPlace(change, q.x)) : p.onPick(c.id))}
             // anywhere over the slot counts, and a little round it (a child's drop is not precise)
             inZone={(q) => q.x > SLOT_L - 100 && q.x < slotR + 30 && Math.abs(q.y - rungY) < 140}
-            demo={p.demo?.id === c.id ? { t: p.demo.t, dx: demoPlateX(change) - PLATE_X, dy: (change ? liftY : rungY) - fixY[i] } : undefined}>
+            demo={p.demo?.id === c.id ? { t: p.demo.t, dx: demoPlateX(change) - PLATE_X, dy: (change ? liftY : rungY) - fixY[i], ...(change ? { s: hover.s, at: { x: PLATE_X, y: fixY[i] } } : {}) } : undefined}>
             {/* a tapped plate (unmarked rung) is lifted above the box row; a tap on it puts it back */}
             <g data-lifted={lifted ? '' : undefined} {...(placing ? { 'data-placing': p.placing!.step, className: 'd2-plate-fly' } : {})}
               style={fly ? { transform: fly, opacity: change && p.placing!.step === 'swap' ? 0 : 1 } : undefined}

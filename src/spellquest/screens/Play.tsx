@@ -199,7 +199,7 @@ export function Play({ opts, onOver, onExit }: {
                 <ScreenFor run={run} v={v} demoT={demoT} size={size} course={course} cue={h === 'foot' ? 'foot' : h === 'gap' ? 'box' : undefined} />
                 {path && (!beats || h === 'gap') && (
                   <svg className="d2-stage d2-overlay" viewBox={overlayViewBox(v, size)} preserveAspectRatio="xMidYMid meet" style={{ pointerEvents: 'none' }}>
-                    <DemoHand key={o.demo} from={path.from} to={path.to} durationMs={1800} onMove={setDemoT} onDone={() => {}} loop />
+                    <DemoHand key={o.demo} from={path.from} to={path.to} durationMs={1800} onMove={setDemoT} onDone={() => {}} loop lead={v.screen?.screen === 'ladder' && !!v.screen.from} />
                   </svg>
                 )}
               </>
