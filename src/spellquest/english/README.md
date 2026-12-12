@@ -26,15 +26,10 @@ only lazily (`loadCourse`), so the Hebrew page never loads it.
 | The parent's part (the section, units and words, the stage, settings, the off-screen check) | `parent/` |
 | Measuring text at real size (glyph fit) | `measure.ts` |
 
-## The production gate
+## On production
 
-English is open on staging, in the dev server and in tests (`available.ts`: `ENGLISH_AVAILABLE`). On production the
-home has no English card, `spellquest-en/` opens Hebrew, and the parent area has no English section, until it is released.
-
-To release (two edits on `main`, then the ordinary release):
-1. The parent reviews every asset of the stages. Put each reviewed stage in `REVIEWED_STAGES` (`content/ready.ts`).
-2. When all nine are in it, set `ENGLISH_RELEASED = true` (`available.ts`). `release.test.tsx` fails if the two do not agree.
-3. Check on staging, with `/verify` (`englishFit` too), then fast-forward `release` ([CLAUDE.md](../../../CLAUDE.md), *Deployment*).
+English Spell Quest is open everywhere, like the Hebrew one: the home card, `spellquest-en/` and the parent area's
+English section. It goes to production with the ordinary release ([CLAUDE.md](../../../CLAUDE.md), *Deployment*).
 
 ### The Hebrew spell book has its own gate
 

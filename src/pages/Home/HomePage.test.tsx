@@ -1,12 +1,9 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearGender, setGender } from '../../shared/player'
 import { MemoryRouter } from 'react-router-dom'
 const { navigate } = vi.hoisted(() => ({ navigate: vi.fn() }))
 vi.mock('react-router-dom', async (orig) => ({ ...(await orig<typeof import('react-router-dom')>()), useNavigate: () => navigate }))
-// English Spell Quest is available in test builds: the Hebrew cases below run with it off (they are the Hebrew home), the English ones on
-const en = vi.hoisted(() => ({ available: false }))
-vi.mock('../../spellquest/english/available', () => ({ get ENGLISH_AVAILABLE() { return en.available } }))
 import { HomePage } from './HomePage'
 import { englishSavePort } from '../../spellquest/english/savePort'
 import { useEnglishStore } from '../../spellquest/english/store'
@@ -171,11 +168,9 @@ describe('the English card and path on home (English path design, Part 1)', () =
   const open = (c: Element) => stations(c).filter((e) => e.getAttribute('data-open') === 'true').map((e) => e.getAttribute('data-station'))
   beforeEach(() => {
     localStorage.clear()
-    en.available = true
     useEnglishStore.getState().resetProgress()
     useProgressStore.setState({ ...INITIAL_PROGRESS_STATE })
   })
-  afterEach(() => { en.available = false })
 
   it('the English card and its path sit right before the Space Cat card (the parent\'s order: English before the cat)', async () => {
     const p = parts(await pageEn())
@@ -184,12 +179,6 @@ describe('the English card and path on home (English path design, Part 1)', () =
     expect(p[p.indexOf('spacecat') - 2]).toBe('spellquest-en-path')
   })
 
-  it('no English card on production: the order is the Hebrew home\'s, as before English Spell Quest', async () => {
-    en.available = false
-    const c = await pageEn()
-    expect(parts(c)).toEqual(['spellquest-he', 'spellquest-he-path', 'separator', 'clock', 'separator', 'spacecat', 'separator', 'shelf'])
-    expect(c.querySelector('a[href*="spellquest-en/"]')).toBeNull()
-  })
 
   it('turning the path off hides the card', async () => {
     englishSavePort().setSettings({ path: false })

@@ -29,6 +29,3 @@ export const contentStages = (env: { strict: boolean; voices: ReadonlySet<string
   const ready = env.strict ? withWords.filter((s) => neededVoices(s).every((id) => env.voices.has(id))) : withWords
   return ready.length ? ready : [1]
 }
-
-/** The stages the parent has approved asset by asset, edited by hand (Task 36). */
-export const REVIEWED_STAGES: number[] = []

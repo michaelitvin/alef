@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { courseIdFor } from './index'
 import { HEBREW } from './hebrew'
 import { ENGLISH } from '../english/course'
 import { cycleOf } from '../logic/run'
@@ -8,11 +7,6 @@ import { spellQuestTelemetry } from '../telemetry'
 import { SPELLQUEST_LOG } from '../telemetryLog'
 
 describe('the course', () => {
-  it('the English page plays English only where it is available', () => {
-    expect(courseIdFor('en', true)).toBe('en')
-    expect(courseIdFor('en', false)).toBe('he')
-    expect(courseIdFor('he', true)).toBe('he')
-  })
   it("the Hebrew course is today's modules", () => {
     expect(HEBREW.stages.screensOfStage).toBe(screensOfStage)
     expect(HEBREW.stages.order).toEqual(['tower', 'broom', 'cauldron', 'ladder', 'ghosts', 'doors', 'spell', 'draw', 'draw-hand'])

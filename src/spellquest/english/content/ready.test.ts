@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contentStages, REVIEWED_STAGES } from './ready.ts'
+import { contentStages } from './ready.ts'
 import { PHRASES } from './phrases.ts'
 import { UNITS } from './units.ts'
 import { heartVoice, nonsenseVoice, phraseVoice, soundVoice, wordVoice } from './voiceIds.ts'
@@ -42,8 +42,5 @@ describe('contentStages', () => {
   })
   it('not strict: every stage 1 to 9', () => {
     expect(contentStages({ strict: false, voices: new Set() })).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
-  })
-  it('reviewed stages start empty, edited by hand', () => {
-    expect(REVIEWED_STAGES).toEqual([])
   })
 })

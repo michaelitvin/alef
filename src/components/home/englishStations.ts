@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react'
 import type { ScreenId } from '../../spellquest/logic/predict'
 import { readEnglishSave } from '../../spellquest/english/saveFormat'
 import { englishOpenStations, englishStationRatings } from '../../spellquest/english/station'
-import { ENGLISH_AVAILABLE } from '../../spellquest/english/available'
 import type { DoorsPlayable } from '../../spellquest/english/station'
 import type { StationState } from './stations'
 
@@ -43,15 +42,14 @@ let playable: Promise<DoorsPlayable> | undefined
 const loadPlayable = (): Promise<DoorsPlayable> =>
   (playable ??= import('../../spellquest/english/doorsPlayable').then((m) => m.englishDoorsPlayable))
 
-/** the English part of home: shown when this build has English Spell Quest and the parent has not turned it off */
+/** the English part of home: shown unless the parent has turned it off */
 const readHome = (doorsPlayable: DoorsPlayable): EnglishHome =>
-  ENGLISH_AVAILABLE && readEnglishSave()?.settings?.path !== false ? { on: true, stations: englishStationStates(doorsPlayable) } : OFF
+  readEnglishSave()?.settings?.path !== false ? { on: true, stations: englishStationStates(doorsPlayable) } : OFF
 
 /** The English part's state, read again when the page shows (coming back from the game in the same tab, or the back button). */
 export function useEnglishHome(): EnglishHome {
   const [st, setSt] = useState<EnglishHome>(OFF)
   useEffect(() => {
-    if (!ENGLISH_AVAILABLE) return
     let live = true
     let ready: DoorsPlayable | undefined
     const again = () => { if (ready && live && document.visibilityState !== 'hidden') setSt(readHome(ready)) }

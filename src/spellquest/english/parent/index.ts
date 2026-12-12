@@ -3,7 +3,6 @@
 // event.
 import { lazy } from 'react'
 import { confusionList, persistedState, type GameParent } from '../../../parent/types'
-import { ENGLISH_AVAILABLE } from '../available'
 import { localDate } from './date'
 import { ENGLISH_SAVE_KEY, type EnglishSave } from '../saveFormat'
 import { ENGLISH_LOG } from '../telemetryLog'
@@ -35,5 +34,5 @@ export const englishParent: GameParent = {
   reset: async () => { (await import('./reset')).default() },
 }
 
-/** the English section, only where English Spell Quest can be opened (production lists none) */
-export const ENGLISH_PARENTS: readonly GameParent[] = ENGLISH_AVAILABLE ? [englishParent] : []
+/** the English section */
+export const ENGLISH_PARENTS: readonly GameParent[] = [englishParent]

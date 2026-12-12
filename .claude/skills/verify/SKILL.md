@@ -30,9 +30,7 @@ node .claude/skills/verify/drive.mjs [shots-dir]     # exit 0: all passed
   `fit-1024x768`).
   Space Cat's seeds (`scSeed(frontier)`) are version 2 saves in practice; `scSeedV1(top)` is a save of the first design,
   for the migration.
-- **The English fit check.** `spellquestEnFit` needs the staging verify build (English Spell Quest, `spellquest-en/`, is open only on staging):
-  `ALEF_STAGING=1 npx vite build --mode verify --outDir dist-verify`, and run the driver with `ALEF_STAGING=1` too (its
-  preview then serves `/alef/staging/`). On any other build it prints `SKIP`. It takes about 6 minutes per size.
+- **The English fit check.** `spellquestEnFit` takes about 6 minutes per size.
 - Never write a host, an address or a port into this repo (it is public). Pass them in the environment.
 
 ## What it checks
