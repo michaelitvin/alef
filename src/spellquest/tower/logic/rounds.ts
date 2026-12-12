@@ -23,12 +23,14 @@ export type Confusions = Record<string, Record<string, number>>
  * (see pickNearTarget). `cover` (the placement check of Spell Quest's stage 0): while a mark has no recent answer, one of
  * those marks, at random, so that the first answers ask every mark once.
  */
-export function pickTarget(rng: Rng, lifetime: Record<string, LifetimeTally>, recent: Record<string, string> = {}, opts: { cover?: boolean } = {}): TowerMark {
+export function pickTarget(rng: Rng, lifetime: Record<string, LifetimeTally>, recent: Record<string, string> = {}, opts: { cover?: boolean; weak?: readonly string[] } = {}): TowerMark {
   if (opts.cover) {
     const unasked = TOWER_MARKS.filter((m) => !recent[m.id])
     if (unasked.length) return pick(rng, unasked)
   }
   const p = TOWER_MARKS.map((m) => predictedMistakeRate(lifetime[m.id], recent[m.id]))
+  const weak = opts.weak?.length ? TOWER_MARKS.filter((m) => opts.weak!.includes(m.id)) : []
+  if (weak.length && rng() < WEAK_SHARE) return weak[pickNearTarget(rng, weak.map((m) => p[TOWER_MARKS.indexOf(m)]))]
   return TOWER_MARKS[pickNearTarget(rng, p)]
 }
 
@@ -63,14 +65,19 @@ export interface MakeRoundOpts {
   bossStart?: number
   /** the placement check (Spell Quest's stage 0): the marks with no recent answer first (pickTarget) */
   cover?: boolean
+  /** his weak marks (the Hebrew run at its last stage): `WEAK_SHARE` of the rounds ask one of them (none: the old choice) */
+  weak?: readonly string[]
 }
+
+/** share of the rounds that ask a weak mark, when the run passes some */
+export const WEAK_SHARE = 0.3
 
 /** Sound clues start at wave 3; its first round is a sound screen so the spoken instruction introduces them in context. */
 const FIRST_SOUND_WAVE = 3
 
-export function makeRound({ id, wave, kills, boss, rng, lifetime, recent, confusions, bossStart, cover }: MakeRoundOpts): Round {
+export function makeRound({ id, wave, kills, boss, rng, lifetime, recent, confusions, bossStart, cover, weak }: MakeRoundOpts): Round {
   const type = wave === FIRST_SOUND_WAVE && kills === 0 && !boss ? 'B' : pick(rng, screenTypesFor(wave))
-  const target = pickTarget(rng, lifetime, recent, { cover })
+  const target = pickTarget(rng, lifetime, recent, { cover, weak })
   const word = pick(rng, wordsFor(target.group))
 
   let runes: TowerMark[] = []
