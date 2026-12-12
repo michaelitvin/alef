@@ -4,9 +4,8 @@ import { IMAGES } from '../../assets/images'
 import { ENGLISH_IMAGES, greenImages } from './images'
 
 describe('English Spell Quest\'s pictures', () => {
-  it('has a picture for every key of Spell Quest, and the spell book that Spell Quest does not have', () => {
-    expect(Object.keys(ENGLISH_IMAGES).sort()).toEqual([...Object.keys(IMAGES), 's-book'].sort())
-    expect(IMAGES['s-book']).toBeUndefined()
+  it('has a picture for every key of Spell Quest', () => {
+    expect(Object.keys(ENGLISH_IMAGES).sort()).toEqual(Object.keys(IMAGES).sort())
   })
 
   it('the shipped green files replace the wizard, the crystals, the props and the backgrounds', () => {

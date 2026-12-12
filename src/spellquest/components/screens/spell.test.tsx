@@ -22,7 +22,22 @@ const draw = (v: SpellView, dir: 'ltr' | 'rtl', onDrop = vi.fn(), phase: 'answer
   render(<SpellBook view={v} phase={phase} dir={dir} onDrop={onDrop} />).container
 
 describe('the spell book screen', () => {
-  it('Spell Quest keeps the drawn pages and their geometry (only the course with the picture moves the book)', () => {
+  it('both courses have the book picture, so the book geometry is the picture\'s', () => {
+    expect(HEBREW.images['s-book']).toBeTruthy()
+    expect(ENGLISH.images['s-book']).toBe(HEBREW.images['s-book'])
+    const c = draw(viewOf(JUMPING), 'rtl')
+    expect(c.querySelector('[data-book]')!.tagName).toBe('image')
+    // Hebrew, from the right: the first box is the right-most of the row on the picture's left page, so the row stays inside the page
+    const { xs, w } = spellBoxes(3, 'rtl', false, true)
+    const g = bookGeometry(true)
+    for (const x of xs) {
+      expect(x - w / 2).toBeGreaterThan(g.book.x)
+      expect(x + w / 2).toBeLessThan(g.book.x + g.book.w)
+    }
+    expect(xs[0]).toBeGreaterThan(xs[2])
+  })
+
+  it('without the book picture the drawn pages keep their geometry (the fallback)', () => {
     expect(bookGeometry(false)).toEqual({ book: { x: 100, y: 50, w: 1400, h: 620 }, mid: { left: 0.25, right: 0.75 }, pageW: 0.5, pagePad: 45, boxY: 360 })
     expect(BOOK).toEqual({ x: 100, y: 50, w: 1400, h: 620 })
     expect(BOX_Y).toBe(360)
@@ -31,7 +46,8 @@ describe('the spell book screen', () => {
     expect(w).toBeCloseTo((700 - 90 - 56) / 5, 9)
     expect(xs[2]).toBeCloseTo(1150, 9)
     expect(spellBoxes(2, 'rtl', true).xs[0]).toBeCloseTo(450 + (2 * 150 + 14 + 80) / 2 - 75, 9)
-    const c = draw(viewOf(JUMPING), 'ltr')
+    const noBook = Object.fromEntries(Object.entries(HEBREW.images).filter(([k]) => k !== 's-book'))
+    const c = render(<CourseProvider value={{ ...HEBREW, images: noBook }}><SpellBook view={viewOf(JUMPING)} phase="answer" dir="ltr" onDrop={vi.fn()} /></CourseProvider>).container
     expect(c.querySelector('[data-book="drawn"]')).not.toBeNull()
     expect(c.querySelector('rect[x="100"][y="50"][width="700"][height="620"]')).not.toBeNull()
     // the boxes are round, as the orbs that go into them
