@@ -1108,7 +1108,7 @@ const CHECKS = {
     }
     const s = await scSaved(page)
     note(`rounds: ${res.join(', ')}; save version ${s.version}, mode ${s.ladder.mode.kind}${s.ladder.mode.at ? ` at ${s.ladder.mode.at}` : ''}; points ${s.totalPoints}`)
-    if (s.version !== 2) throw new Error(`the save is version ${s.version}`)
+    if (s.version !== 3) throw new Error(`the save is version ${s.version}`)
     if (s.totalPoints < 30) throw new Error('the migration lost his points')
     await scNoText(page)
   },
