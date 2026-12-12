@@ -1927,6 +1927,7 @@ export class RunController {
     for (const op of r.save) {
       if (op.op === 'markDemo') { this.demoShown = true; this.save.markDemo(op.id) }
       else if (op.op === 'recordAnswer') this.drawAnswer(op.features, op.miss, !!op.helped)
+      else if (op.op === 'recordMarks') this.save.recordAnswer({ features: op.features, miss: op.miss, newStage: false })
       else this.save.noteDrawRound()
     }
     for (const x of r.track) this.track(x.e, x.data)

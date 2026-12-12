@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { WORDS } from '../data/words'
 import { strokesOf, type Pt } from '../data/strokes'
-import { HOLD_VISITS, decayHeld, noteDrawResult, drawFeature, drawWords, holdAfter, marksFor, needsDemo, scriptOf, splitWord } from './draw'
+import { HOLD_VISITS, markFeature, decayHeld, noteDrawResult, drawFeature, drawWords, holdAfter, marksFor, needsDemo, scriptOf, splitWord } from './draw'
 import { drawLayout } from './drawLayout'
 import { judgeMarks, markTargets, type Box, type MarkSpec } from './recognizer'
 
@@ -28,6 +28,34 @@ describe('drawing rounds at the last stage', () => {
       const ws = drawWords({ rng: seeded(s), tallies: tallyOf(missed), recent: recentOf(missed), confusions: {}, stage: 4 }, 4)
       expect(L(ws[0])).toBe('ב')
     }
+  })
+  it('the 2nd word is the weakest not-held word, by its letter and its first marks together', () => {
+    const tallies = (extra: Record<string, { seen: number; wrong: number }>) => ({ ...tallyOf([]), ...extra })
+    const mk = markFeature({ zone: 'under', shape: 'T' })
+    const kam = WORDS.filter((w) => w.first.mark === 'kamatz' && L(w) !== 'ב')
+    // every letter is fine, but the kamatz mark failed 8 of 8 times: a kamatz word comes second
+    for (let s = 1; s < 30; s++) {
+      const ws = drawWords({ rng: seeded(s), tallies: tallies({ [mk]: { seen: 8, wrong: 8 } }), recent: {}, confusions: {}, stage: 4 }, 4)
+      expect(ws[1].first.mark).toBe('kamatz')
+      expect(kam.length).toBeGreaterThan(0)
+    }
+    // a weak letter: its word comes second (the first is the best letter)
+    for (let s = 1; s < 30; s++) {
+      const ws = drawWords({ rng: seeded(s), tallies: tallyOf(['ק']), recent: recentOf(['ק']), confusions: {}, stage: 4 }, 4)
+      expect(L(ws[1])).toBe('ק')
+      expect(L(ws[0])).not.toBe('ק')
+    }
+    // a held weak letter is skipped; the next weakest comes second
+    for (let s = 1; s < 30; s++) {
+      const ws = drawWords({ rng: seeded(s), tallies: tallyOf(['ק', 'ל']), recent: recentOf(['ק', 'ל']), confusions: {}, stage: 4, held: { ק: 2 } }, 4)
+      expect(lettersOf(ws)).not.toContain('ק')
+      expect(L(ws[1])).toBe('ל')
+    }
+  })
+  it('below stage 4 the 2nd word is not picked for its weakness', () => {
+    let weakSecond = 0
+    for (let s = 1; s < 60; s++) if (L(drawWords({ rng: seeded(s), tallies: tallyOf(['ק']), recent: recentOf(['ק']), confusions: {}, stage: 3 }, 4)[1]) === 'ק') weakSecond++
+    expect(weakSecond).toBeLessThan(59)
   })
   it('at most 1 weak letter a visit', () => {
     const weak = allLetters.slice(0, 5)

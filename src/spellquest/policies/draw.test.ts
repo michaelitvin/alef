@@ -285,6 +285,26 @@ describe('the draw policy', () => {
     expect(g.tracked('draw-done')[0]).toMatchObject({ helped: true })
   })
 
+  it('each drawn mark has its own tally: dm:<zone>:<shape>, a miss when the hand had to draw it, else right', () => {
+    const bad = round(ctxOf('camel', 2)).open()
+    bad.drawLetter()
+    bad.send({ type: 'asked' })
+    for (let i = 0; i < 3; i++) bad.stroke([[0.5, -0.9], [0.5, -0.9]])
+    expect(bad.d.save).toContainEqual({ op: 'recordMarks', features: ['dm:under:T'], miss: true })
+    // right at once, and one wrong try that he puts right himself: right
+    const good = round(ctxOf('camel', 2)).open()
+    good.drawLetter()
+    good.send({ type: 'asked' })
+    good.stroke([[0.5, -0.9], [0.5, -0.9]])
+    for (const m of good.marks()) if (good.wait?.for === 'stroke') good.stroke(m)
+    expect(good.d.save).toContainEqual({ op: 'recordMarks', features: ['dm:under:T'], miss: false })
+    // the letter's own answer does not carry the mark tally; stage 1 has no marks, so no mark tally
+    expect(good.d.save.find((x) => x.op === 'recordAnswer')).toMatchObject({ features: ['dr:ג:print', 'sc:draw'] })
+    const one = round(ctxOf('camel', 1)).open()
+    one.drawLetter()
+    expect(one.d.save.some((x) => x.op === 'recordMarks')).toBe(false)
+  })
+
   it('he waits: the instruction and the word; in the marks, the marks\' line; his next stroke stops the voice', () => {
     const g = round(ctxOf('camel', 2)).open()
     const idle = g.send({ type: 'idle' })
