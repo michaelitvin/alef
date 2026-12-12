@@ -640,7 +640,7 @@ export class RunController {
   private cueId(c: Choice) { return c.soundId }
   private ctx(): RoundCtx {
     const s = this.save.read()
-    return { rng: this.rng, stage: this.stage, tallies: s.tallies, recent: s.recent, confusions: { letters: s.confusions.letters, syllables: s.confusions.syllables } }
+    return { rng: this.rng, stage: this.stage, tallies: s.tallies, recent: s.recent, confusions: { letters: s.confusions.letters, syllables: s.confusions.syllables, vowels: s.confusions.vowels } }
   }
   private currentTarget(): Choice | null {
     const s = this.view.screen
