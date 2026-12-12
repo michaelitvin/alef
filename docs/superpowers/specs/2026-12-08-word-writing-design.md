@@ -228,7 +228,7 @@ kit with the word hidden first (rule: "what will the child call this?").
 | ם | **סֻלָּם** (ladder; סולם, 4 letters) | One obvious name; an everyday object. The picture is a plain wooden ladder leaning on nothing, unlike the ladder screen's rungs; it never shows on the ladder screen or its station, so it does not act as an icon. |
 | ם | **יָם** (sea; ים, 2 letters) | A short word, as the pool's עץ and אש. The picture is open water with waves to the horizon: no sand (else "חוֹף"), no boat (else "סִירָה"), no people. |
 | ך | **מֶלֶךְ** (king; מלך, 3 letters) | The name a child gives a figure with a crown, a robe and a sceptre. The crown (כתר) would compete with it, so the crown leaves this screen's pool (it stays on the doors and the drawing). A cartoon king, not a real person. |
-| ך | **כְּרִיךְ** (sandwich; כריך, 4 letters) | The word kindergartens teach; cut in two triangles with the filling showing. Bread (לחם) is not chosen for ם, so the two do not compete. Some children say "סֶנְדְּוִויץ'": the parent checks the picture with the word hidden. |
+| ך | **כְּרִיךְ** (sandwich; כריך, 4 letters) | The word kindergartens teach; cut in two triangles with the filling showing. Bread (לחם) is not chosen for ם, so the two do not compete. Some children say "סֶנְדְּוִויץ'". Kept (the parent's review, 2026-12-12): on this screen he never has to name the picture; the voice says the word in every step (copy, flash and dictation all play it), so a second name does not block him, and the screen teaches the word כריך. The picture review still checks that it reads as a sandwich. |
 
 **Spares** (used only if a chosen picture is rejected; each checked against the word list):
 - ם: **לֶחֶם** (bread, a whole loaf; only if the sandwich goes), **גֶּשֶׁם** (rain from a cloud; the rule keeps winter words
@@ -305,10 +305,12 @@ Both courses use Spell Quest's store factory, so one change serves both saves (`
 
 - **New screen id** `write` (`logic/predict.ts` `ScreenId`), its view `screen: 'write'`, its component
   `components/screens/WordWrite.tsx`, its policy (see *How it is built*).
-- **Place in the cycle** (my call): after the doors, before the spell book, in both courses.
+- **Place in the cycle** (the parent's review, 2026-12-12: letters before words): the **last screen of the cycle** in both
+  courses, after the single-letter drawing and after the spell book.
   - Hebrew: **only at stage 4**, in the rehearse cycle (my call, after the builder check): `REHEARSE_ORDER`:
-    `… 'ghosts', 'doors', 'write', 'spell'`. `ORDER` and `VISIT` (below stage 4) do not change.
-  - English `EN_ORDER`: `… 'doors', 'write', 'spell', 'draw'`.
+    `… 'ghosts', 'doors', 'spell', 'write'` (the drawing screens come earlier in that order). On production, while the
+    spell book is held back: `… 'doors', 'write'`. `ORDER` and `VISIT` (below stage 4) do not change.
+  - English `EN_ORDER`: `… 'doors', 'spell', 'draw', 'write'`.
 - **When it opens:** Hebrew at stage 4 (writing a whole word after reading whole words; below stage 4 the run is as
   today). English from stage 2, with an **explicit gate**: `enScreensOfStage` returns all of `EN_ORDER` at every stage
   except the ghosts at stage 1, so it must also leave out `write` at stage 1. And only when the word pool has a word: else
@@ -321,7 +323,7 @@ Both courses use Spell Quest's store factory, so one change serves both saves (`
   not tied to `rehearse`, which only Hebrew has.
 - **Run length** (rule: every screen comes up in a usual run): the screen costs no hearts, so it does not shorten a run;
   it makes a cycle about 3 minutes longer. Runs end on the broom; the next run starts after it (`runStart`), so the new
-  screen comes up in the same runs as the doors. The builder re-runs the Hebrew and English run simulations and records
+  screen comes up in the same runs as the doors, the spell book and (English) the drawing just before it. The builder re-runs the Hebrew and English run simulations and records
   the screens per run.
 
 ### Gating
@@ -338,8 +340,8 @@ Both courses use Spell Quest's store factory, so one change serves both saves (`
   `main`, check on staging, then fast-forward `release`. A test builds the production flag (as `hebrewSpellGate.test.tsx`).
 - **English** is held back on production as a whole (`english/available.ts`), so on production only the Hebrew screen
   waits for the flag.
-- **Production order** while the Hebrew spell book is held back: `… 'doors', 'write'` (the spell book is missing).
-  The rehearse order then ends with ghosts, doors, writing: three calm screens. That is acceptable: the run ends on the
+- **Production order** while the Hebrew spell book is held back (the parent's review, 2026-12-12): `… 'doors', 'write'`
+  (the spell book is missing). The rehearse order then ends with ghosts, doors, writing: three calm screens. That is acceptable: the run ends on the
   broom, and the next run starts on the cauldron.
 
 ## Voice lines
@@ -414,14 +416,15 @@ The events go to the course's own log (ADR 0004: `alef-spellquest-he-telemetry` 
   both scripts), and per script (from the `ww:` tallies) its clean writes out of its writes and its helped writes. The words are shown in their script (parent text may show
   Hebrew and Latin). Known words go to the end.
 - The drawing setting's explanation gets one sentence (rule: a label that a parent understands): "Drawing screens in the
-  game: … and a word-writing screen after the doors: he copies a short word, then writes it after a short look, then from
+  game: … and a word-writing screen at the end of each round of screens: he copies a short word, then writes it after a short look, then from
   dictation. Off turns all of them off." In English the same sentence.
 - The per-screen table lists `write` with the other screens (it reads `sc:write`).
 - The last-stage line (rehearse) says nothing new: the screen is not only for the last stage in English.
 
 ## Home path and gallery
 
-- **Home path:** a station `write` on each path, after the doors (Hebrew `stations.ts`: `learn: 'כתיבת מילה שלמה'`; English
+- **Home path:** a station `write` on each path, the last station (the parent's review, 2026-12-12: letters before words;
+  Hebrew `stations.ts`: `learn: 'כתיבת מילה שלמה'`; English
   `englishStations.ts`), only where `WORD_WRITE_AVAILABLE`. Its picture is drawn in code: three small framed slots on a line,
   the first with א in print (English: `a`). `StationPath`'s reading count leaves it out, as it leaves out the drawing
   stations.
@@ -563,7 +566,8 @@ Each task runs `npx vitest related --run <files>` and `npx tsc --noEmit`.
 - Run tests: `writeRun.test.tsx` (Hebrew) and `english/writeRun.test.tsx`, with the helpers of `useRun.test.tsx`: a visit
   of 3 words, a star per word, no heart lost, the step saved, the resume after a pause, print then handwriting visits;
   the model's letters are the stroke data's paths (handwriting ף ץ ק).
-- `logic/run.test.ts`, `policies/pass.test.ts`, `course/seam.test.ts`, `course/course.test.ts`: the order with the screen;
+- `logic/run.test.ts`, `policies/pass.test.ts`, `course/seam.test.ts`, `course/course.test.ts`: the order with the screen last
+  (Hebrew `… 'doors', 'spell', 'write'`, and `… 'doors', 'write'` with the spell book held back; English `… 'spell', 'draw', 'write'`);
   drawing off removes it; below stage 4 (Hebrew, `ORDER` unchanged) and at stage 1 (English, the explicit gate in
   `enScreensOfStage`) it is not there; never halved nor skipped, in both courses (the keep that is not `rehearse`).
 - English whole words in one place: the spell book's rounds are `tiles` at every stage; the English drawing has no
@@ -604,7 +608,8 @@ Each task runs `npx vitest related --run <files>` and `npx tsc --noEmit`.
 - **interaction-input.md:** strokes in any order the parent approved, a pen lift splits a stroke, marks in any order
   (English); a tap is no stroke; the slot glows only while he can write; the demo is the round he plays and flows into
   play; landscape and portrait layouts; `touch-action: none` on the board.
-- **game-play-learning.md:** adaptive steps near 1 in 5 (checked by simulation); recent writes decide the step; a word
+- **game-play-learning.md:** letters before words: the screen is the last of the cycle, after the letter drawing and
+  the spell book (the parent's review, 2026-12-12); adaptive steps near 1 in 5 (checked by simulation); recent writes decide the step; a word
   that he misses comes back later, not at once (the next visit); the hint is behind the question mark and goes at
   pen-down; **exception:** no automatic hint after 16 s (the question mark glows), because in dictation the hint is the
   answer; no timer (the 2 s flash is a look, not a limit on his writing); no hearts; pace without fixed waits over 350 ms
