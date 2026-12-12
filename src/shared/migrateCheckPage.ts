@@ -2,8 +2,8 @@
 // shut, so no store reads or writes). Plain DOM, no React, no store: the PASS or FAIL line, one row per key, and three big
 // buttons: "Download before" (production's keys as the check copied them), "Download after" (the migrated keys) and
 // "Continue" (the page without the query). The two snapshots live in memory only: about 2 MB of data next to a quota of
-// about 2.5 MB leaves no room to store them. The files have the `?export-prod` format (with a `label`), so one tool reads
-// all three. English text: the page is for the parent.
+// about 2.5 MB leaves no room to store them. The files have the format of production's backup that `?copy-stg-to-prod` downloads
+// (`buildProdExport`, with a `label`), so one tool reads them all. English text: the page is for the parent.
 import type { CheckResult, CheckSnapshots } from './migrateCheck'
 
 export interface SnapshotFile {

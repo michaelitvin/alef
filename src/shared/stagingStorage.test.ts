@@ -74,7 +74,7 @@ describe('staging storage (keeps staging saves apart from production saves)', ()
       clear: () => real.clear(),
     }
     const win = {
-      location: { href: 'https://example.test/alef/staging/?copy-prod' },
+      location: { href: 'https://example.test/alef/staging/?copy-prod-to-stg' },
       localStorage: failing,
       confirm: () => true,
       history: { replaceState: () => {} },
@@ -85,7 +85,7 @@ describe('staging storage (keeps staging saves apart from production saves)', ()
     expect(real.getItem('alef-progress')).toBe('real')
   })
 
-  describe('?export-prod', () => {
+  describe('?export-all', () => {
     const setup = (href: string, ok = true) => {
       const download = vi.fn()
       const win = {
@@ -103,7 +103,7 @@ describe('staging storage (keeps staging saves apart from production saves)', ()
     it('downloads every key, the real game’s and staging’s, byte-equal, and changes no key', () => {
       seed()
       const before = { ...localStorage }
-      const { win, download } = setup('https://example.test/alef/staging/?export-prod')
+      const { win, download } = setup('https://example.test/alef/staging/?export-all')
       installStagingStorage(win, () => {}, download)
       expect(download).toHaveBeenCalledOnce()
       const [json, name] = download.mock.calls[0]
@@ -115,12 +115,21 @@ describe('staging storage (keeps staging saves apart from production saves)', ()
       const real = () => Object.fromEntries(Object.entries({ ...localStorage }).filter(([k]) => !k.startsWith('staging:')))
       expect(real()).toEqual(Object.fromEntries(Object.entries(before).filter(([k]) => !k.startsWith('staging:'))))
       expect(localStorage.getItem('staging:alef-progress')).toBe('staging')
+      expect((win.history.replaceState as ReturnType<typeof vi.fn>).mock.calls[0][2].toString()).not.toContain('export-all')
+    })
+
+    it('still answers to its first name ?export-prod', () => {
+      seed()
+      const { win, download } = setup('https://example.test/alef/staging/?export-prod')
+      installStagingStorage(win, () => {}, download)
+      expect(download).toHaveBeenCalledOnce()
+      expect(JSON.parse(download.mock.calls[0][0]).kind).toBe('alef-storage')
       expect((win.history.replaceState as ReturnType<typeof vi.fn>).mock.calls[0][2].toString()).not.toContain('export-prod')
     })
 
     it('downloads nothing when the parent cancels', () => {
       seed()
-      const { win, download } = setup('https://example.test/alef/staging/?export-prod', false)
+      const { win, download } = setup('https://example.test/alef/staging/?export-all', false)
       installStagingStorage(win, () => {}, download)
       expect(download).not.toHaveBeenCalled()
     })
@@ -130,7 +139,7 @@ describe('staging storage (keeps staging saves apart from production saves)', ()
     })
   })
 
-  describe('?copy-to-prod', () => {
+  describe('?copy-stg-to-prod', () => {
     const marker = (done: string[]) => JSON.stringify({ v: 1, done })
     const seed = () => {
       localStorage.setItem('alef-progress', 'real')
@@ -142,11 +151,11 @@ describe('staging storage (keeps staging saves apart from production saves)', ()
       localStorage.setItem('staging:alef-spellquest-he-telemetry', 'staging log')
       localStorage.setItem('staging:alef-migrations', marker(['spellquest-two-names', 'tower-history']))
     }
-    const setup = (ok = true) => {
+    const setup = (ok = true, query = 'copy-stg-to-prod') => {
       const download = vi.fn()
       const alert = vi.fn()
       const win = {
-        location: { href: 'https://example.test/alef/staging/?copy-to-prod' }, localStorage, confirm: () => ok, alert,
+        location: { href: `https://example.test/alef/staging/?${query}` }, localStorage, confirm: () => ok, alert,
         navigator: { userAgent: 'UA' }, history: { replaceState: vi.fn() },
       } as unknown as Window
       return { win, download, alert }
@@ -170,7 +179,16 @@ describe('staging storage (keeps staging saves apart from production saves)', ()
       expect(download).toHaveBeenCalledOnce()
       const [json, name] = download.mock.calls[0]
       expect(JSON.parse(json).keys['alef-progress']).toBe('real')
-      expect(name).toMatch(/^alef-prod-storage-before-copy-to-prod-\d{4}-\d{2}-\d{2}\.json$/)
+      expect(name).toMatch(/^alef-prod-storage-before-copy-stg-to-prod-\d{4}-\d{2}-\d{2}\.json$/)
+      expect(localStorage.getItem('alef-progress')).toBe('staged')
+      expect((win.history.replaceState as ReturnType<typeof vi.fn>).mock.calls[0][2].toString()).not.toContain('copy-stg-to-prod')
+    })
+
+    it('still answers to its first name ?copy-to-prod', () => {
+      seed()
+      const { win, download } = setup(true, 'copy-to-prod')
+      installStagingStorage(win, () => {}, download)
+      expect(download).toHaveBeenCalledOnce()
       expect(localStorage.getItem('alef-progress')).toBe('staged')
       expect((win.history.replaceState as ReturnType<typeof vi.fn>).mock.calls[0][2].toString()).not.toContain('copy-to-prod')
     })

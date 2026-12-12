@@ -7,7 +7,7 @@ describe('staging tools page', () => {
     renderStagingTools(document, '/alef/staging/', true)
     const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-staging-tool]')]
     expect(links.map((a) => a.getAttribute('href'))).toEqual(STAGING_TOOLS.map((t) => `/alef/staging/?${t.query}`))
-    expect(STAGING_TOOLS.map((t) => t.query)).toEqual(['copy-prod', 'export-prod', 'migrate-check', 'copy-to-prod'])
+    expect(STAGING_TOOLS.map((t) => t.query)).toEqual(['copy-prod-to-stg', 'export-all', 'migrate-check', 'copy-stg-to-prod'])
   })
 
   it('shows no route outside staging', () => {

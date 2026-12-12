@@ -116,6 +116,6 @@ Every turn re-reads the whole context, so cost is turns × context size.
 - To release, fast-forward `release` to a tested commit of `main`: `git push origin main:release` (or `<sha>:release`).
   Never commit to `release`. A fix goes into `main` first.
 - Staging prefixes every save with `staging:` ([ADR 0001](docs/adr/0001-staging-shares-the-origin.md)). A new entry point
-  must import `src/shared/stagingStorage` first. `?copy-prod` on a staging URL copies the child's real saves into staging; `?copy-to-prod` copies staging's saves back
+  must import `src/shared/stagingStorage` first. `?copy-prod-to-stg` on a staging URL copies the child's real saves into staging; `?copy-stg-to-prod` copies staging's saves back
   over them. The staging tools page `/alef/staging/staging-tools/` (linked from nowhere: type the URL) lists every
   staging route.

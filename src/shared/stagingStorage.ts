@@ -2,10 +2,10 @@
 // share one localStorage. In the staging build, every localStorage key gets a prefix: a staging session never reads
 // or changes the child's real saves, and new keys on any branch are covered without a change here.
 // Each entry point imports this module first, before any store reads localStorage.
-// A parent can open a staging URL with ?copy-prod to replace staging's saves with a copy of production's, or with
-// ?export-prod to download a copy of every key (the real game's and staging's) as one JSON file, or with
-// ?migrate-check to prove the key migration on a copy of them (migrateCheck.ts), or with ?copy-to-prod to replace
-// production's saves with a copy of staging's (production ignores all of them). The staging tools page
+// A parent can open a staging URL with ?copy-prod-to-stg to replace staging's saves with a copy of production's, or with
+// ?export-all to download a copy of every key (the real game's and staging's) as one JSON file, or with
+// ?migrate-check to prove the key migration on a copy of them (migrateCheck.ts), or with ?copy-stg-to-prod to replace
+// production's saves with a copy of staging's (production ignores all of them; QUERIES has the first names that still work). The staging tools page
 // (staging-tools/, not linked from anywhere) lists them.
 
 import { downloadJson } from './download'
@@ -53,7 +53,7 @@ const doneSteps = (v: string | null): string[] => {
   try { const d: unknown = JSON.parse(v ?? '')?.done; return Array.isArray(d) ? d.filter((x): x is string => typeof x === 'string') : [] } catch { return [] }
 }
 
-/** Why `?copy-to-prod` must not run now, or null. Staging must have saves (else the copy only deletes the child's), and
+/** Why `?copy-stg-to-prod` must not run now, or null. Staging must have saves (else the copy only deletes the child's), and
  * production must have run every key migration that staging ran: an older build reads other keys, so the copy would
  * take the child's saves away from the real game. */
 export function copyToProdBlocker(storage: Storage, prefix: string): string | null {
@@ -80,7 +80,7 @@ export function copyPrefixedBack(storage: Storage, prefix: string) {
   all.filter((k) => !k.startsWith(prefix) && !isTelemetryKey(k) && !staged.includes(k)).forEach((k) => storage.removeItem(k))
 }
 
-/** The real game's keys only (the backup that `?copy-to-prod` downloads first): every key that has no staging prefix, as the exact stored strings (no parsing, so the
+/** The real game's keys only (the backup that `?copy-stg-to-prod` downloads first): every key that has no staging prefix, as the exact stored strings (no parsing, so the
  * compressed telemetry chunks stay byte-exact). No host name is in it. Only reads. */
 export function buildProdExport(storage: Storage, prefix: string, now: Date, userAgent: string) {
   const keys: Record<string, string> = {}
@@ -91,7 +91,7 @@ export function buildProdExport(storage: Storage, prefix: string, now: Date, use
   return { v: 1, kind: 'alef-prod-storage', exportedAt: now.toISOString(), userAgent, keys }
 }
 
-/** The file of `?export-prod`: every key in the browser, the real game's and staging's (with its prefix), as the exact
+/** The file of `?export-all`: every key in the browser, the real game's and staging's (with its prefix), as the exact
  * stored strings, so one file is a backup of both. Only reads; it runs before staging's own key migration, so staging's
  * keys are as the last staging page left them. */
 export function buildAllExport(storage: Storage, now: Date, userAgent: string) {
@@ -103,7 +103,24 @@ export function buildAllExport(storage: Storage, now: Date, userAgent: string) {
   return { v: 1, kind: 'alef-storage', exportedAt: now.toISOString(), userAgent, keys }
 }
 
-/** Put a prefixed view of `win.localStorage` in its place (and do a requested ?copy-prod first). The view is installed
+/** Each tool's query and its first name, which still works (links to it were given out). `export-prod` exported only the
+ * real game's keys then. */
+const QUERIES = {
+  exportAll: ['export-all', 'export-prod'],
+  copyProdToStg: ['copy-prod-to-stg', 'copy-prod'],
+  copyStgToProd: ['copy-stg-to-prod', 'copy-to-prod'],
+} as const
+
+/** Whether the URL asks for the tool; if so, the query leaves the address bar (a reload must not run it again). */
+function takeQuery(win: Window, url: URL, names: readonly string[]): boolean {
+  const name = names.find((q) => url.searchParams.has(q))
+  if (!name) return false
+  url.searchParams.delete(name)
+  win.history.replaceState(null, '', url)
+  return true
+}
+
+/** Put a prefixed view of `win.localStorage` in its place (and do a requested ?copy-prod-to-stg first). The view is installed
  * even when the copy fails (for example on a full storage): otherwise staging would read and write the child's real
  * saves. */
 export function installStagingStorage(win: Window, reload: (url: string) => void = (url) => win.location.replace(url), download: (json: string, filename: string) => void = downloadJson): Promise<boolean> | null {
@@ -119,30 +136,24 @@ export function installStagingStorage(win: Window, reload: (url: string) => void
       cleanUrl = url.href
       check = win.confirm('Run the migration check? It replaces the staging copies of the old saves and logs with copies of production’s, and runs the migration on them. Production is only read.')
     }
-    if (url.searchParams.has('export-prod')) {
+    if (takeQuery(win, url, QUERIES.exportAll)) {
       // Every key is only read here, before staging's key migration runs on this load.
-      url.searchParams.delete('export-prod')
-      win.history.replaceState(null, '', url)
       if (win.confirm('Download a copy of all the child’s saves and logs, from the real game and from staging? Nothing is changed.')) {
         const now = new Date()
         download(JSON.stringify(buildAllExport(storage, now, win.navigator.userAgent)), `alef-storage-${now.toISOString().slice(0, 10)}.json`)
       }
     }
-    if (url.searchParams.has('copy-prod')) {
-      url.searchParams.delete('copy-prod')
-      win.history.replaceState(null, '', url)
+    if (takeQuery(win, url, QUERIES.copyProdToStg)) {
       if (win.confirm('Replace all staging saves with a copy of the production saves?')) {
         copyUnprefixedOver(storage, STAGING_PREFIX)
       }
     }
-    if (url.searchParams.has('copy-to-prod')) {
-      url.searchParams.delete('copy-to-prod')
-      win.history.replaceState(null, '', url)
+    if (takeQuery(win, url, QUERIES.copyStgToProd)) {
       const blocker = copyToProdBlocker(storage, STAGING_PREFIX)
       if (blocker) win.alert(`Nothing was copied. ${blocker}`)
       else if (win.confirm('Replace the child’s real saves in the real game with a copy of the staging saves? A copy of the real saves and logs downloads first. The logs stay as they are.')) {
         const now = new Date()
-        download(JSON.stringify(buildProdExport(storage, STAGING_PREFIX, now, win.navigator.userAgent)), `alef-prod-storage-before-copy-to-prod-${now.toISOString().slice(0, 10)}.json`)
+        download(JSON.stringify(buildProdExport(storage, STAGING_PREFIX, now, win.navigator.userAgent)), `alef-prod-storage-before-copy-stg-to-prod-${now.toISOString().slice(0, 10)}.json`)
         copyPrefixedBack(storage, STAGING_PREFIX)
       }
     }

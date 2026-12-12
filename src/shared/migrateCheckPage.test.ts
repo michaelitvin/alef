@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// The end page of `?migrate-check`: plain DOM, the rows, the two downloads in the `?export-prod` format, Continue.
+// The end page of `?migrate-check`: plain DOM, the rows, the two downloads in the format of production's backup, Continue.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { showCheckEnd, snapshotName } from './migrateCheckPage'
 import type { CheckResult } from './migrateCheck'
