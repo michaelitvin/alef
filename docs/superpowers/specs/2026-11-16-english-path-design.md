@@ -177,7 +177,7 @@ The order follows UFLI Foundations (a US programme). The parent decided all nine
 
   | Event | Before his first miss | After it |
   |---|---|---|
-  | right at s | go to s + 2 (at most 9) | if s has 2 right: go to s + 1; else ask s again |
+  | right at s | go to s + 2 (at most 9) | if s has 2 right: go to s + 1, **but if s + 1 has 2 wrong, his level is s + 1** (a stage with 2 wrong is a ceiling); else ask s again |
   | wrong at s | ask s again | if s has 2 wrong: his level is s when s = 1 or s − 1 has a right answer; else go to s − 1 |
   | s = 9 has 2 right | he reads all stages (level 9) | same |
 

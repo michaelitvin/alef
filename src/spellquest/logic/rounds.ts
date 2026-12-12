@@ -4,7 +4,7 @@
 // - one mark per vowel group in one choice (kamatz and patach never meet; which one rotates).
 import type { Rng, Tally } from '../../shared/adaptive'
 import {
-  GROUPS, GROUP_MARKS, ITEMS, SHAPE_GROUPS, isAllowed, item as itemOf, mark as markOf, syllable,
+  GROUPS, GROUP_MARKS, ITEMS, MARKS, SHAPE_GROUPS, isAllowed, item as itemOf, mark as markOf, syllable,
   type Item, type Mark, type MarkId, type Syllable, type VowelGroup,
 } from './content.ts'
 import { features, pickTarget, predict, type ScreenId } from './predict'
@@ -38,7 +38,27 @@ export interface RoundCtx {
   tallies: Record<string, Tally>
   recent: Record<string, string>
   /** letters: item → item; syllables: `<item>-<group>` → `<item>-<group>` (asked → tapped) */
-  confusions: { letters: Conf; syllables: Conf }
+  confusions: { letters: Conf; syllables: Conf; /** group → group (asked → tapped); the Hebrew spell book reads it */ vowels?: Conf }
+  /** the marks he got wrong in the tower 3+ times (`weakMarks`); used at the last stage only */
+  weakMarks?: readonly MarkId[]
+}
+
+/** a tower mark id (nikkud.yaml) → the run's mark id, where they differ */
+const RUN_MARK: Record<string, MarkId> = { tzeire: 'tsere', 'holam-male': 'cholam-male' }
+/** the tower's wrong answers on a mark asked: this many make it a weak mark */
+export const WEAK_MARK_MIN = 3
+/** share of a group's rounds that take its weak mark (last stage) */
+export const WEAK_MARK_SHARE = 2 / 3
+
+/** the tower marks (the tower's ids) that he got wrong as the asked mark 3+ times (`TowerTallies.confusions` row sums) */
+export function weakTowerMarks(confusions: Record<string, Record<string, number>> | undefined): string[] {
+  return Object.entries(confusions ?? {})
+    .filter(([, row]) => Object.entries(row).reduce((t, [, n]) => t + n, 0) >= WEAK_MARK_MIN)
+    .map(([id]) => id)
+}
+/** the weak marks of the tower save, as the run's mark ids */
+export function weakMarks(tower: { confusions?: Record<string, Record<string, number>> } | undefined): MarkId[] {
+  return weakTowerMarks(tower?.confusions).map((id) => RUN_MARK[id] ?? id).filter((id): id is MarkId => MARKS.some((m) => m.id === id))
 }
 
 /** a mix-up he made this often (asked → tapped) makes a look-alike group of his own */
@@ -77,9 +97,14 @@ export function isNewStageChoice(stage: number, c: Choice): boolean {
 }
 
 /** One mark for each group in this choice, chosen at random (they rotate between rounds). */
-function marksFor(rng: Rng): Record<VowelGroup, Mark> {
+function marksFor(ctx: RoundCtx): Record<VowelGroup, Mark> {
+  const { rng } = ctx
   const out = {} as Record<VowelGroup, Mark>
-  for (const g of GROUPS) out[g] = markOf(pick(rng, GROUP_MARKS[g]))
+  for (const g of GROUPS) {
+    // the last stage: a weak mark of the group comes in 2 of 3 rounds (the other marks share the rest)
+    const weak = ctx.stage >= LAST_STAGE ? GROUP_MARKS[g].find((m) => ctx.weakMarks?.includes(m)) : undefined
+    out[g] = markOf(weak && rng() < WEAK_MARK_SHARE ? weak : pick(rng, GROUP_MARKS[g]))
+  }
   return out
 }
 
@@ -164,12 +189,12 @@ export function weakestGroup(ctx: RoundCtx): VowelGroup | null {
 }
 
 /** The candidates that he mixes up (or, for syllables, of his weakest vowel group) */
-function weakSubset(ctx: RoundCtx, cands: Choice[]): Choice[] {
+export function weakSubset(ctx: RoundCtx, cands: Choice[]): Choice[] {
   const conf = confusedIds(ctx)
   const group = weakestGroup(ctx)
   return cands.filter((c) =>
     c.kind === 'letter' ? conf.letters.has(c.itemId)
-      : conf.letters.has(c.itemId) || conf.syllables.has(`${c.itemId}-${c.group}`) || (group !== null && c.group === group))
+      : conf.letters.has(c.itemId) || conf.syllables.has(`${c.itemId}-${c.group}`) || (group !== null && c.group === group) || (!!c.mark && !!ctx.weakMarks?.includes(c.mark)))
 }
 
 /** The target of a broom flight (and of ghost rounds): a letter, or a syllable with a rotating mark. */
@@ -178,7 +203,7 @@ export function broomTarget(ctx: RoundCtx, kind: Kind, avoid?: string, screen: S
   let cands: Choice[]
   if (kind === 'letter') cands = openedItems(stage).map(letterChoice)
   else {
-    const marks = marksFor(rng)
+    const marks = marksFor(ctx)
     cands = syllableItems(stage).flatMap((it) => GROUPS.map((g) => sylFor(it.id, g, marks[g]))).filter((c): c is Choice => c !== null)
   }
   if (avoid) cands = cands.filter((c) => c.id !== avoid && c.soundId !== avoid)
@@ -219,7 +244,7 @@ export function broomWave(ctx: RoundCtx, target: Choice, kind: Kind): Choice[] {
     const out = fill(rng, [target], shuffle(rng, look).map((id) => letterChoice(itemOf(id))), () => letterChoice(pick(rng, openedItems(stage))))
     return shuffle(rng, out)
   }
-  const marks = marksFor(rng)
+  const marks = marksFor(ctx)
   marks[target.group!] = markOf(target.mark!)
   const items = syllableItems(stage)
   const otherGroup = pick(rng, GROUPS.filter((g) => g !== target.group))
@@ -267,7 +292,7 @@ export function ladderPlan(ctx: RoundCtx, rungs: number, force?: 'letter' | 'vow
   if (fixed === 'letter') {
     const L = broomTarget(ctx, 'syllable', undefined, 'ladder').itemId
     for (let k = 0; k < rungs; k++) {
-      const marks = marksFor(rng)
+      const marks = marksFor(ctx)
       const all = shuffle(rng, GROUPS).map((g) => sylFor(L, g, marks[g])).filter((c): c is Choice => c !== null)
       const target = pickTarget(rng, fresh(all), (c) => featureOf(c, 'ladder'), ctx.tallies, ctx.recent)
       const others = all.filter((c) => c.soundId !== target.soundId)

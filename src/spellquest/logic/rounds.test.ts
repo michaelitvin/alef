@@ -4,7 +4,7 @@ import type { Stage } from './content.ts'
 import { item, syllable } from './content.ts'
 import { WORDS, type Word } from '../data/words'
 import {
-  broomTarget, broomWave, cauldronRound, weakestGroup, doorKeys, doorWords, syllableChoice, ghostRound, ladderPlan, lookAlikeGroup, sameSound, isNewStageChoice,
+  broomTarget, broomWave, weakMarks, cauldronRound, weakestGroup, doorKeys, doorWords, syllableChoice, ghostRound, ladderPlan, lookAlikeGroup, sameSound, isNewStageChoice,
   type Choice, type RoundCtx,
 } from './rounds'
 
@@ -346,5 +346,30 @@ describe('the weak share at the last stage', () => {
     expect(group(8, 8, 8)).toBeNull()
     expect(group(8, 7, 7)).toBeNull()
     expect(weakestGroup(ctx(4, 1, { tallies: {} }))).toBeNull()
+  })
+})
+
+describe('weak reading marks (stage 4: tower mix-ups of the asked mark)', () => {
+  it('weakMarks maps the tower ids to the run ids, by the row sum of 3+', () => {
+    expect(weakMarks({ confusions: { tzeire: { 'holam-male': 3, cholam: 1, segol: 1 }, segol: { tzeire: 1 } } })).toEqual(['tsere'])
+    expect(weakMarks({ confusions: { 'holam-male': { kamatz: 3 } } })).toEqual(['cholam-male'])
+    expect(weakMarks(undefined)).toEqual([])
+  })
+  const tsereShare = (stage: Stage, marks: RoundCtx['weakMarks']) => {
+    let hit = 0
+    const n = 600
+    for (let i = 1; i <= n; i++) {
+      if (broomTarget(ctx(stage, i, { weakMarks: marks }), 'syllable').mark === 'tsere') hit++
+    }
+    return hit / n
+  }
+  it('tsere syllables come more often at stage 4 with tzeire mix-ups of 5, not at stage 3', () => {
+    const w = weakMarks({ confusions: { tzeire: { cholam: 5 } } })
+    expect(tsereShare(4, w)).toBeGreaterThan(tsereShare(4, []) + 0.05)
+    expect(tsereShare(3, w)).toBe(tsereShare(3, []))
+  })
+  it('a segol-only save gives tsere no extra rounds (the weak segol takes them)', () => {
+    const w = weakMarks({ confusions: { segol: { tzeire: 5 } } })
+    expect(tsereShare(4, w)).toBeLessThanOrEqual(tsereShare(4, []))
   })
 })

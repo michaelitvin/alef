@@ -11,6 +11,8 @@ import type { Conf } from './rounds'
 const DRAW_WORDS = 3
 /** the tally of one letter drawn in one script */
 export const drawFeature = (letter: string, script: Script) => `dr:${letter}:${script}`
+/** the tally of one drawn mark (the mark judge's, `policies/draw.ts`) */
+export const markFeature = (m: MarkSpec) => `dm:${m.zone}:${m.shape}`
 const SCRIPTS_OF = (letter: string) => [drawFeature(letter, 'print'), drawFeature(letter, 'hand')]
 
 const MARK = /[֑-ׇ]/
@@ -74,7 +76,7 @@ interface DrawCtx {
 const REHEARSE_FROM = 4
 /** a letter whose last 2 drawn rounds were misses is held back for this many drawing visits, then offered again */
 export const HOLD_VISITS = 3
-/** a letter whose predicted mistake rate is this high is weak: a visit has at most one of them (the rest sit near 1 in 5) */
+/** a letter whose predicted mistake rate is this high is weak: the first word is his best letter, the second the weakest word, the rest sit near 1 in 5 */
 const WEAK_RATE = 0.35
 /** how many results of the new judge are kept for a letter */
 const RECORD_LEN = 3
@@ -112,7 +114,9 @@ export function drawWords(ctx: DrawCtx, n = DRAW_WORDS): Word[] {
   const pool = WORDS.map((w) => {
     const letter = splitWord(w, 'print').letter
     const p = predict(SCRIPTS_OF(letter).filter((f) => ctx.tallies[f]), ctx.tallies, ctx.recent)
-    return { w, letter, weight: 1 + Math.min(3, mixups(w.first.item) / 2) + 6 * p, p }
+    // (the weak slot: the letter and the marks of the first syllable together)
+    const withMarks = predict([...SCRIPTS_OF(letter), ...marksFor(w, REHEARSE_FROM).map(markFeature)].filter((f) => ctx.tallies[f]), ctx.tallies, ctx.recent)
+    return { w, letter, weight: 1 + Math.min(3, mixups(w.first.item) / 2) + 6 * p, p, withMarks }
   })
   const out: Word[] = []
   const used = new Set<string>(ctx.avoid ? [ctx.avoid] : [])
@@ -126,7 +130,7 @@ export function drawWords(ctx: DrawCtx, n = DRAW_WORDS): Word[] {
       const kept = left.filter((x) => !(ctx.held?.[x.letter] ?? 0))
       if (kept.length) left = kept
       const calm = left.filter((x) => !(weakPicked && weak(x)))
-      if (calm.length) left = calm
+      if (calm.length && out.length !== 1) left = calm
     }
     const from = left.length ? left : pool.filter((x) => !out.includes(x.w))
     if (rehearse && !out.length) {
@@ -140,6 +144,15 @@ export function drawWords(ctx: DrawCtx, n = DRAW_WORDS): Word[] {
         out.push(first.w); used.add(first.letter); if (weak(first)) weakPicked++
         continue
       }
+    }
+    if (rehearse && out.length === 1) {
+      // the weak slot: the not-held word with the highest predicted rate of its letter and marks (the held letters wait: `from`
+      // has them out already when another word is left)
+      const worst = Math.max(...from.map((x) => x.withMarks))
+      const pick = from.filter((x) => x.withMarks === worst)
+      const weakest = pick[Math.floor(ctx.rng() * pick.length)]
+      out.push(weakest.w); used.add(weakest.letter); if (weak(weakest)) weakPicked++
+      continue
     }
     const total = from.reduce((a, x) => a + x.weight, 0)
     let r = ctx.rng() * total

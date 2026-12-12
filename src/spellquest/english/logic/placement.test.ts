@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BLENDS, unitsOfStage } from '../content/units'
 import { word } from '../content/words'
+import { FULL_SWEEP } from '../../../test/fullSweep'
 import { askOf, creditOf, seedAfterPlacement, startPlacement, stepPlacement, type PlacementState } from './placement'
 
 const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -51,8 +52,8 @@ describe('the placement walk', () => {
   it('a child who misses everything: level 1', () =>
     expect(strip(walk(ALL, 'always-wrong'))).toEqual({ answers: 8, level: 1, asked: [4, 4, 3, 3, 2, 2, 1, 1] }))
   it('reads stages 1–4: level 5', () => expect(walk(ALL, readsUpTo(4)).level).toBe(5))
-  it('reads stages 1–5: level 6, and stage 5, jumped over and then asked, is not confirmed again', () =>
-    expect(strip(walk(ALL, readsUpTo(5)))).toEqual({ answers: 6, level: 6, asked: [4, 6, 6, 5, 5, 6] }))
+  it('reads stages 1–5: level 6 (stage 6 has 2 wrong: the ceiling), and stage 5, jumped over and then asked, is not confirmed again', () =>
+    expect(strip(walk(ALL, readsUpTo(5)))).toEqual({ answers: 5, level: 6, asked: [4, 6, 6, 5, 5] }))
   it('a confirmation miss lowers the level to that stage', () => expect(walk(ALL, rightExceptConfirming(5)).level).toBe(5))
   it('a confirmation miss at 7 makes 7 the level (5 was confirmed first)', () =>
     expect(strip(walk(ALL, rightExceptConfirming(7)))).toEqual({ answers: 7, level: 7, asked: [4, 6, 8, 9, 9, 5, 7] }))
@@ -107,5 +108,42 @@ describe('the placement credit and seed', () => {
     for (const u of unitsOfStage(5)) expect(seed[u.id]).toBeUndefined()
     for (const b of BLENDS) expect(seed[b.id]).toBeUndefined()
     expect(seedAfterPlacement(1)).toEqual({})
+  })
+})
+
+describe('a stage with 2 wrong answers is a ceiling', () => {
+  it('the real case: duck x, chim ok, fish x, jex x, fox ok, vap ok gives level 4 after 6 answers', () => {
+    const script = [false, true, false, false, true, true]
+    let i = 0
+    const r = walk(ALL, () => script[i++])
+    expect(r.asked).toEqual([4, 4, 4, 3, 3, 3])
+    expect(r.level).toBe(4)
+    expect(r.answers).toBe(6)
+  })
+
+  it('a sweep over every answer sequence never gives a level above the lowest stage with 2 wrong', () => {
+    const step = FULL_SWEEP ? 1 : 7
+    for (let bits = 0; bits < 1 << 15; bits += step) {
+      let { state, next } = startPlacement(ALL)
+      let n = 0
+      const wrong: Record<number, number> = {}
+      let levelAtWalkEnd: number | undefined
+      while ('ask' in next) {
+        const confirming = state.confirming.length > 0
+        if (confirming && levelAtWalkEnd === undefined) levelAtWalkEnd = state.stage
+        const stage = next.ask.stage
+        const right = confirming ? true : ((bits >> n++) & 1) === 1
+        if (!confirming && !right) wrong[stage] = (wrong[stage] ?? 0) + 1
+        ;({ state, next } = stepPlacement(state, right, ALL))
+      }
+      const level = next.done.level
+      levelAtWalkEnd ??= level
+      const ceilings = Object.keys(wrong).map(Number).filter((st) => wrong[st] >= 2)
+      if (ceilings.length) {
+        const c = Math.min(...ceilings)
+        expect(levelAtWalkEnd, `bits ${bits}`).toBeLessThanOrEqual(c)
+        expect(level, `bits ${bits}`).toBeLessThanOrEqual(c)
+      }
+    }
   })
 })

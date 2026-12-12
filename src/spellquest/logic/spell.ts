@@ -6,7 +6,7 @@
 // box's vowel (יָ, נִ for יִ). So there is no near tile. Mirrors the English one (src/spellquest/english/logic/spell.ts).
 import type { SpellBox, SpellRound } from '../policies/spell'
 import { WORDS, type Word } from '../data/words'
-import { syllable, syllablesOfStage, type Syllable } from './content'
+import { GROUPS, GROUP_MARKS, isAllowed, syllable, syllablesOfStage, type Syllable, type VowelGroup } from './content'
 import { features, pickTarget } from './predict'
 import { sameSound, shuffle, syllableChoice, type RoundCtx } from './rounds'
 
@@ -14,6 +14,13 @@ import { sameSound, shuffle, syllableChoice, type RoundCtx } from './rounds'
 const WRONG = 3
 /** of the wrong tiles: this many near a box (its letter or its vowel), when there are */
 const NEAR_BOX = 2
+
+/** the vowel group he mixes up most with `g` (confusions.vowels, asked → tapped), else null */
+function vowelPartner(ctx: RoundCtx, g: VowelGroup): VowelGroup | null {
+  const row = ctx.confusions.vowels?.[g] ?? {}
+  const best = Object.entries(row).filter(([k, n]) => k !== g && n > 0 && (GROUPS as string[]).includes(k)).sort((a, b) => b[1] - a[1])[0]
+  return best ? (best[0] as VowelGroup) : null
+}
 
 /** the file of a picture (none: no picture) */
 export type PictureOf = (key: string) => string | undefined
@@ -39,6 +46,16 @@ export function heSpellRound(ctx: RoundCtx, picture: PictureOf = () => undefined
   const own = tiles.length
   const fits = (s: Syllable) => !tiles.some((t) => t.unit === s.id || sameSound(t.choice!, syllableChoice(s)))
   const opened = shuffle(rng, syllablesOfStage(Math.min(4, Math.max(1, stage)) as 1 | 2 | 3 | 4))
+  // each box: its own letter with the vowel he mixes up most with the box's vowel (else a random other group)
+  for (const b of syls) {
+    if (tiles.length >= own + WRONG) break
+    const first = vowelPartner(ctx, b.mark.group)
+    const others = shuffle(rng, GROUPS.filter((g) => g !== b.mark.group && g !== first))
+    for (const g of first ? [first, ...others] : others) {
+      const cand = shuffle(rng, GROUP_MARKS[g].filter((m) => isAllowed(b.item.id, m))).map((m) => syllable(b.item.id, m)).find(fits)
+      if (cand) { tiles.push(tileOf(cand)); break }
+    }
+  }
   const nearBox = (s: Syllable) => syls.some((b) => b.item.id === s.item.id || b.mark.group === s.mark.group)
   for (const s of opened) if (tiles.length < own + NEAR_BOX && nearBox(s) && fits(s)) tiles.push(tileOf(s))
   for (const s of opened) if (tiles.length < own + WRONG && fits(s)) tiles.push(tileOf(s))

@@ -6,7 +6,8 @@ import { BLEND_GAP_MS, playUnitsThenWord, scheduleBlend } from '../shared/blendS
 import type { Rng } from '../shared/adaptive'
 import { mark as markOf, syllable, type MarkId } from './logic/content'
 import { predict, type ScreenId } from './logic/predict'
-import type { Choice, Kind, RoundCtx } from './logic/rounds'
+import { weakMarks, weakTowerMarks, type Choice, type Kind, type RoundCtx } from './logic/rounds'
+import { LAST_STAGE } from './logic/stages'
 import type { Round } from './tower/types'
 import {
   TARGET_EVERY, waveTick, wavePos, WAVE_EVERY, POPCORN, ORB_JITTER, HEARTS, flightPace, coinsFor, multiplierOf, travelMs,
@@ -112,6 +113,8 @@ export interface TowerView {
   placement?: boolean
   /** the tower's מגה charge at the visit's start: it carries over from the run's last tower visit (none at a run's start) */
   mega?: number
+  /** Hebrew, last stage: the tower marks he gets wrong 3+ times (the tower's ids); the visit asks them more often */
+  weak?: string[]
 }
 export type ScreenView = BroomView | CauldronView | LadderView | GhostsView | DoorsView | CrystalView | DrawView | TowerView | SpellView
 
@@ -640,7 +643,10 @@ export class RunController {
   private cueId(c: Choice) { return c.soundId }
   private ctx(): RoundCtx {
     const s = this.save.read()
-    return { rng: this.rng, stage: this.stage, tallies: s.tallies, recent: s.recent, confusions: { letters: s.confusions.letters, syllables: s.confusions.syllables } }
+    const ctx: RoundCtx = { rng: this.rng, stage: this.stage, tallies: s.tallies, recent: s.recent, confusions: { letters: s.confusions.letters, syllables: s.confusions.syllables, vowels: s.confusions.vowels } }
+    // Hebrew at the last stage: the marks he gets wrong in the tower weigh more in the reading rounds
+    if (this.course.id === 'he' && this.stage >= LAST_STAGE) ctx.weakMarks = weakMarks(this.course.tower.tallies().read())
+    return ctx
   }
   private currentTarget(): Choice | null {
     const s = this.view.screen
@@ -914,7 +920,8 @@ export class RunController {
     this.syncMult()
     const placement = tw.placement || !this.screensOpen() || undefined
     const mega = this.towerMegaCharge || undefined
-    this.set({ screen: { screen: 'tower', wave: tw.wave, waves: tw.waves, boss: tw.boss, visit: tw.visit, ...(placement ? { placement } : {}), ...(mega ? { mega } : {}) }, phase: 'answer', overlay: null, needNext: false, hintAvailable: false, hearts: this.hearts.left })
+    const weak = this.course.id === 'he' && this.stage >= LAST_STAGE && !placement ? weakTowerMarks(this.course.tower.tallies().read().confusions) : []
+    this.set({ screen: { screen: 'tower', wave: tw.wave, waves: tw.waves, boss: tw.boss, visit: tw.visit, ...(placement ? { placement } : {}), ...(mega ? { mega } : {}), ...(weak.length ? { weak } : {}) }, phase: 'answer', overlay: null, needNext: false, hintAvailable: false, hearts: this.hearts.left })
     this.resuming = false
     const last = tw.done ?? await this.guard(t, new Promise<number>((r) => { this.towerWaiter = r }))
     this.towerWaiter = null
@@ -1927,6 +1934,7 @@ export class RunController {
     for (const op of r.save) {
       if (op.op === 'markDemo') { this.demoShown = true; this.save.markDemo(op.id) }
       else if (op.op === 'recordAnswer') this.drawAnswer(op.features, op.miss, !!op.helped)
+      else if (op.op === 'recordMarks') this.save.recordAnswer({ features: op.features, miss: op.miss, newStage: false })
       else this.save.noteDrawRound()
     }
     for (const x of r.track) this.track(x.e, x.data)

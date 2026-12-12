@@ -72,6 +72,8 @@ export type DrawSfx = 'stroke' | 'drawn'
 export type DrawSaveOp =
   | { op: 'markDemo'; id: 'demo-draw' }
   | { op: 'recordAnswer'; features: string[]; miss: boolean; helped?: true }
+  /** the marks of a Hebrew round, one tally each (`dm:<zone>:<shape>`): a miss when the hand had to draw them */
+  | { op: 'recordMarks'; features: string[]; miss: boolean }
   | { op: 'noteDrawRound' }
 export interface TrackRequest { e: string; data: Record<string, unknown> }
 /** the run's view around the drawing */
@@ -334,6 +336,9 @@ export function stepDraw(state: DrawState, ev: DrawEvent): DrawStep {
     // (a word: each of its letters' tallies)
     const letters = s.latin ? s.view.letters! : [v0.letter]
     r.save.push({ op: 'recordAnswer', features: [...new Set(letters.map((l) => drawFeature(l, v0.script))), `sc:${s.screen}`], miss: !clean && !helpedOnly, ...(helpedOnly ? { helped: true as const } : {}) }, { op: 'noteDrawRound' })
+    if (!s.latin && s.view.marks.length) {
+      r.save.push({ op: 'recordMarks', features: [...new Set(s.view.marks.map((m) => `dm:${m.zone}:${m.shape}`))], miss: s.markTries >= DRAW_TRIES })
+    }
     r.track.push({ e: 'draw-done', data: { letter: letters.join(''), script: v0.script, word: v0.word.id, ms: Math.round(ev.at - s.started), wrongStrokes: s.wrongStrokes, helped: s.helped } })
     go({ k: 'done-ring' }, { for: 'sleep', ms: RING_MS })
   }
