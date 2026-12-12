@@ -38,7 +38,7 @@ export interface RoundCtx {
   tallies: Record<string, Tally>
   recent: Record<string, string>
   /** letters: item → item; syllables: `<item>-<group>` → `<item>-<group>` (asked → tapped) */
-  confusions: { letters: Conf; syllables: Conf }
+  confusions: { letters: Conf; syllables: Conf; /** group → group (asked → tapped); the Hebrew spell book reads it */ vowels?: Conf }
   /** the marks he got wrong in the tower 3+ times (`weakMarks`); used at the last stage only */
   weakMarks?: readonly MarkId[]
 }

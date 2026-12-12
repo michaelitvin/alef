@@ -643,7 +643,7 @@ export class RunController {
   private cueId(c: Choice) { return c.soundId }
   private ctx(): RoundCtx {
     const s = this.save.read()
-    const ctx: RoundCtx = { rng: this.rng, stage: this.stage, tallies: s.tallies, recent: s.recent, confusions: { letters: s.confusions.letters, syllables: s.confusions.syllables } }
+    const ctx: RoundCtx = { rng: this.rng, stage: this.stage, tallies: s.tallies, recent: s.recent, confusions: { letters: s.confusions.letters, syllables: s.confusions.syllables, vowels: s.confusions.vowels } }
     // Hebrew at the last stage: the marks he gets wrong in the tower weigh more in the reading rounds
     if (this.course.id === 'he' && this.stage >= LAST_STAGE) ctx.weakMarks = weakMarks(this.course.tower.tallies().read())
     return ctx
