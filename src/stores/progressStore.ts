@@ -68,6 +68,7 @@ interface ProgressActions {
   setVolume: (volume: number) => void
   setDevMode: (enabled: boolean) => void
   setFont: (font: FontType) => void
+  setOldActivities: (on: boolean) => void
   /** `opts.recent: false`: the round is tallied but kept out of `recent` (Spell Quest's run: a מגה kill is not reading) */
   recordTowerRound: (markId: string, type: ScreenType, result: RoundResult, ms: number, opts?: { recent?: boolean }) => void
   recordTowerTwin: (markId: string, type: ScreenType) => void
@@ -455,6 +456,12 @@ export const useProgressStore = create<ProgressStore>()(
       setFont: (font) => {
         set((state) => ({
           settings: { ...state.settings, font },
+        }))
+      },
+
+      setOldActivities: (on) => {
+        set((state) => ({
+          settings: { ...state.settings, oldActivities: on },
         }))
       },
 

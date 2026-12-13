@@ -19,13 +19,15 @@ import '../../components/home/home.css'
 /**
  * HomePage (spec: one duel, Part 4; the approved mock): the duel card and the path of its minigames, a separator, the
  * clock card, a separator, the English card and path where they are open (the parent: English before the cat), the
- * Space Cat card, a separator, and the older activities as a shelf of small icons. Right to left throughout.
+ * Space Cat card, and, when the parent has turned them on, a separator and the older activities as a shelf of small icons. Right to left throughout.
  */
 export function HomePage() {
   const navigate = useNavigate()
   const { isMobile } = useResponsive()
   const stats = useProgressStore((state) => state.stats)
   const startSession = useProgressStore((state) => state.startSession)
+  // the older activities: only when the parent has turned them on (off by default)
+  const oldActivities = useProgressStore((state) => state.settings.oldActivities === true)
 
   const english = useEnglishHome()
 
@@ -87,7 +89,7 @@ export function HomePage() {
         </p>
       </motion.header>
 
-      {/* the tower and its path, the clock, English Spell Quest (where it is open), Space Cat, the older activities (the approved mock's layout and values) */}
+      {/* the tower and its path, the clock, English Spell Quest (where it is open), Space Cat, the older activities if on (the approved mock's layout and values) */}
       <main className="home-box" data-home>
         <SpellQuestCard />
         <StationPath />
@@ -98,8 +100,7 @@ export function HomePage() {
             parent has not turned it off): left to right */}
         {english.on && <><EnglishCard /><EnglishPath stations={english.stations} /><Separator /></>}
         <SpaceCatCard />
-        <Separator />
-        <LevelShelf />
+        {oldActivities && <><Separator /><LevelShelf /></>}
       </main>
 
     </div>

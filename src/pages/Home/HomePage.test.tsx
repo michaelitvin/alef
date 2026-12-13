@@ -29,10 +29,10 @@ describe('the home page (spec: one duel, Part 4)', () => {
     useProgressStore.setState({ ...INITIAL_PROGRESS_STATE })
   })
 
-  it('the home page: Spell Quest card, path, separator, clock card, separator, Space Cat card, separator, shelf — and none of the old cards', () => {
+  it('the home page: Spell Quest card, path, separator, clock card, separator, Space Cat card; no shelf by default — and none of the old cards', () => {
     const c = page()
     const parts = [...c.querySelectorAll('[data-home] > [data-home-part]')].map((e) => e.getAttribute('data-home-part'))
-    expect(parts).toEqual(['spellquest-he', 'spellquest-he-path', 'separator', 'clock', 'separator', 'spacecat', 'separator', 'shelf'])
+    expect(parts).toEqual(['spellquest-he', 'spellquest-he-path', 'separator', 'clock', 'separator', 'spacecat'])
     // one duel card (the old duel and Spell Quest cards are gone), one clock card, no big level cards
     expect(c.querySelectorAll('a[href$="spellquest-he/"]').length).toBe(1)
     expect(c.querySelectorAll('[aria-label="clock"]').length).toBe(1)
@@ -80,7 +80,14 @@ describe('the home page (spec: one duel, Part 4)', () => {
     } finally { spy.mockRestore() }
   })
 
+  it('the parent\'s setting puts the older activities back: a separator and the shelf after the Space Cat card', () => {
+    useProgressStore.getState().setOldActivities(true)
+    const parts = [...page().querySelectorAll('[data-home] > [data-home-part]')].map((e) => e.getAttribute('data-home-part'))
+    expect(parts.slice(-3)).toEqual(['spacecat', 'separator', 'shelf'])
+  })
+
   it('the shelf opens an unlocked level and ignores a locked one', () => {
+    useProgressStore.getState().setOldActivities(true)
     const c = page()
     expect(c.querySelector('.home-shelfh')!.textContent).toBe('פעילויות נוספות')
     expect(c.querySelectorAll('[data-level]').length).toBe(6)
@@ -174,7 +181,7 @@ describe('the English card and path on home (English path design, Part 1)', () =
 
   it('the English card and its path sit right before the Space Cat card (the parent\'s order: English before the cat)', async () => {
     const p = parts(await pageEn())
-    expect(p).toEqual(['spellquest-he', 'spellquest-he-path', 'separator', 'clock', 'separator', 'spellquest-en', 'spellquest-en-path', 'separator', 'spacecat', 'separator', 'shelf'])
+    expect(p).toEqual(['spellquest-he', 'spellquest-he-path', 'separator', 'clock', 'separator', 'spellquest-en', 'spellquest-en-path', 'separator', 'spacecat'])
     expect(p[p.indexOf('spacecat') - 1]).toBe('separator')
     expect(p[p.indexOf('spacecat') - 2]).toBe('spellquest-en-path')
   })
@@ -182,7 +189,7 @@ describe('the English card and path on home (English path design, Part 1)', () =
 
   it('turning the path off hides the card', async () => {
     englishSavePort().setSettings({ path: false })
-    expect(parts(await pageEn())).toEqual(['spellquest-he', 'spellquest-he-path', 'separator', 'clock', 'separator', 'spacecat', 'separator', 'shelf'])
+    expect(parts(await pageEn())).toEqual(['spellquest-he', 'spellquest-he-path', 'separator', 'clock', 'separator', 'spacecat'])
     cleanup()
     englishSavePort().setSettings({ path: true })
     expect(parts(await pageEn())).toContain('spellquest-en')

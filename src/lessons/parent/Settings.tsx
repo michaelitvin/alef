@@ -1,4 +1,5 @@
-// The lessons' section in the parent area: the font of the letters (print or handwriting).
+// The lessons' section in the parent area: the older activities on the home screen (off by default), and the font of
+// the letters (print or handwriting).
 import { fonts } from '../../styles/theme'
 import type { FontType } from '../../types/progress'
 import { useProgressStore } from '../../stores/progressStore'
@@ -11,8 +12,11 @@ const FONT_OPTIONS: { id: FontType; name: string }[] = [
 export default function LessonsSettings() {
   const font = useProgressStore((s) => s.settings.font)
   const setFont = useProgressStore((s) => s.setFont)
+  const oldActivities = useProgressStore((s) => s.settings.oldActivities === true)
+  const setOldActivities = useProgressStore((s) => s.setOldActivities)
   return (
     <>
+      <label><input type="checkbox" data-setting-old-activities checked={oldActivities} onChange={(e) => setOldActivities(e.target.checked)} /> The older activities (letters, nikkud, syllables, words, sentences, stories) at the bottom of the home screen</label>
       <h3>Font</h3>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         {FONT_OPTIONS.map((o) => (

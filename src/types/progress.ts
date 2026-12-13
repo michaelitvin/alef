@@ -151,6 +151,8 @@ export interface Settings {
   devMode: boolean
   /** Selected font for Hebrew text */
   font: FontType
+  /** The older activities (letters, nikkud, ... stories) as a shelf at the bottom of home: off until the parent turns it on */
+  oldActivities: boolean
   /**
    * The tower's own music switch, from its standalone page (removed): no code reads it any more, but saves from
    * then still hold it
@@ -219,6 +221,7 @@ const DEFAULT_SETTINGS: Settings = {
   showHints: true,
   devMode: false,
   font: 'default',
+  oldActivities: false,
 }
 
 const DEFAULT_STATS: Stats = {
