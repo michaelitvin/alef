@@ -14,6 +14,10 @@
   voice say a silent shva. Without nikkud, a word that has more than one reading is often read wrong: add nikkud (or a
   stress mark) to those words only.
   Example (clock): "שְׁתַּיִם" was spoken "shetaim" instead of "shtaim".
+  Example (Hebrew Spell Quest): דְּפוּס with a shva, a meteg, a rafe or a maqaf gave "defus" in each take: a vowel of
+  100–135 ms between the d and the f, as loud as the u. Without the dagesh or without the shva, one take in two had the
+  vowel. Plain דפוס gave no vowel in all eight takes. Measure the stretch between the consonants: a listener and a
+  transcript did not hear the vowel.
   Examples (clock): "הארוך" was said "haarach", "סופר" "sopar", "מעולה" "ma'ala", "השען" "hash'en".
   Example (tower): אַבַּטִּיחַ (wrong dagesh) gave "abatiach". The correct spelling is אֲבַטִּיחַ.
 - Make the voice say the natural spoken form, even when the formal form is different. Say letter names in the modern
@@ -86,3 +90,9 @@
     a listener "TSA-di or tsa-DI?". Calibrate with a take that the parent rejected.
   Example (Hebrew Spell Quest): the listener said "first syllable" for every tsadi take, also for the rejected ones; the measurement
   agreed with the parent's ear.
+  - Measure the pitch of each vowel, not only its loudness and length. At the end of a sentence, the stressed vowel
+    must have the pitch peak of the word. This voice can make the stressed vowel the longest and loudest, but put the
+    pitch peak on another syllable. Then the parent hears the wrong stress or an extra vowel.
+    Example (Hebrew Spell Quest): in each rejected לְמַעְלָה take, "ma" was the longest and loudest vowel, but its pitch
+    was below "le" (le 119 Hz, ma 102 Hz: "accent wrong") or below "la" (ma 140 Hz, la 158 Hz: "lemaala"). In the
+    approved ladder line, "ma" had the pitch peak (ma 290 Hz, le 165 Hz, la 120 Hz).
