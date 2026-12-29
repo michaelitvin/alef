@@ -59,5 +59,7 @@ Branch: `feature/letter-pop`. **Not playable yet:** there is no page, no screen 
 ## Before it can ship
 
 - **The voices must be generated and reviewed** (the stubs are text-to-speech placeholders). The merge PR must say so.
-- Still to build: the save, telemetry and play controller; the canvas; the screens, demos and audio; the page entry, home card
-  and parent part; docs, a boundary rule and the QA pass. The order is in the spec's build status.
+- Built since: the save and telemetry, the controller, the play surface, the screens, the page entry (`letterpop/`), the home card,
+  the parent part, `scripts/letterpop/analyse.ts` (pools exports and suggests a better order), boundary rules. See the spec's build status.
+- Run it: `npm run dev`, then `/alef/letterpop/`. `VITE_LETTERPOP_TEST=1` adds `data-right` to the balls (test hooks, like Space Cat's).
+- Open: the voices are stubs (see `asset-sources/letterpop/STUBS.md`).

@@ -55,8 +55,5 @@ export function lookalikes(id: string): string[] {
   return ITEMS.filter((o) => o.id !== id && o.kind === it.kind && share(o.id, id)).map((o) => o.id)
 }
 
-/** letters whose two cases have one shape (c C, o O): matching the cases is easy */
-export const CASE_TWINS: readonly string[] = ['c', 'k', 'o', 'p', 's', 'u', 'v', 'w', 'x', 'z']
-
 /** for a sequence: the pair that it starts with */
 export const seqPair = (id: string): string => id.slice(0, id.length - 1)

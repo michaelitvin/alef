@@ -10,6 +10,7 @@ import { ClockCard } from '../../components/home/ClockCard'
 import { EnglishCard, EnglishPath } from '../../components/home/EnglishCard'
 import { useEnglishHome } from '../../components/home/englishStations'
 import { SpaceCatCard } from '../../components/home/SpaceCatCard'
+import { LetterPopCard } from '../../components/home/LetterPopCard'
 import { LevelShelf } from '../../components/home/LevelShelf'
 import { GearIcon } from '../../components/home/HomeIcons'
 import { ParentGate } from '../../shared/parentGate/ParentGate'
@@ -100,6 +101,8 @@ export function HomePage() {
             parent has not turned it off): left to right */}
         {english.on && <><EnglishCard /><EnglishPath stations={english.stations} /><Separator /></>}
         <SpaceCatCard />
+        <Separator />
+        <LetterPopCard />
         {oldActivities && <><Separator /><LevelShelf /></>}
       </main>
 

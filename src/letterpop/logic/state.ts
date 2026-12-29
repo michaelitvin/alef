@@ -36,7 +36,6 @@ export const PLACEMENT_STREAK = 10
 /** the prior mistake rate of an item that was never asked, and of one that has just opened */
 export const PRIOR_NEW = 0.3, PRIOR_SEEN = 0.25
 
-export const statOf = (s: LetterPopState, id: string): Stat | undefined => s.stats[id]
 export const predicted = (s: LetterPopState, id: string): number => predictedMistakeRate(s.stats[id], s.stats[id]?.recent ?? '', s.stats[id] ? PRIOR_SEEN : PRIOR_NEW)
 
 export function isKnown(s: LetterPopState, id: string): boolean {

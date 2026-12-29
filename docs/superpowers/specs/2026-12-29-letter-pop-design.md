@@ -159,11 +159,24 @@ Done, on `feature/letter-pop`:
   A test checks that every id has a clip and that every stub is listed. It does not fail while stubs exist (that would stop
   every deploy), so the merge PR must say it.
 
-To build, in this order (each is one task for one agent, with tests first):
-1. Save, store and save port (`alef-letterpop`), telemetry log, the controller (`PlayController`, on `Sleeper`).
-2. The canvas: balls that drift with their own timing, popping, geometry at every screen shape, the board for trace and draw,
-   the cards for memory and the merge for match.
-3. Screens (cover, play, pause, end), the demos, the audio on the shared kit, the cat's poses.
-4. The page entry (`letterpop/index.html`, `vite.config.ts`, staging prefix), the home card, the parent part
-   (`parent/index.ts`), `scripts/letterpop/analyse.ts`.
-5. Docs (README, GLOSSARY, the CLAUDE.md map), a dependency-cruiser rule, knip, `/verify` at phone and tablet size, the QA pass.
+Built after that (steps 1-4, and the checks of step 5):
+- Save `alef-letterpop`, store, save port, telemetry log (`alef-letterpop-telemetry`), the `PlayController` on `Sleeper`.
+- The play surface: balls that drift up with their own timing (`field.ts`: positions are pure functions of time; a test checks
+  no overlap at four screen shapes), popping on finger-down, drag-to-merge, memory cards, the drawing board.
+- Screens (cover, play, pause cover, end), the audio on the shared kit, the cat's poses, `letterpop/index.html`, the build
+  entry, the home card, the parent part, `scripts/letterpop/analyse.ts`, boundary rules, knip.
+- Playwright run at tablet and phone size with touch: every mode but pop-the-sound and trace was driven to the end of a
+  run with no page error. Not done: a listening check of the stub voices, a QA pass by another agent.
+
+Judgement calls made while building (the parent can change any):
+- **No hearts.** A run is 8 rounds. A round with a mistake or a hint counts as a mistake for the spacing; a time-out
+  (45 s) counts as a time-out. A hint glows the right ball after 12 s.
+- **Points**: 10 for a clean round, 5 for a helped one. A new best shows a cup.
+- **Draw and Trace do not ask for the dots** of `i` and `j`; one wrong stroke is forgiven.
+- **Balls rise** from the bottom and wrap to the top (the field is a sky); speed follows the predicted mistake rate.
+- The parent section has no switches: it shows the groups and what he knows. The adaptive rules decide.
+- `unlockAudio` now ignores a rejected `resume()` (Howler replaces a 48 kHz context on the first sound file; the pending resume then
+  rejected with "AudioContext is closed", a page error on every game that played a sound first).
+
+Still to do before release: generate and review the voices (18 letter names, 15 sequences, 14 lines; the stubs are BlueTTS),
+check the licence of the BlueTTS model weights, and listen to every clip.

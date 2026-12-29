@@ -16,9 +16,13 @@ const THEMES = {
     rim: ['#e8f4ff', '#7fb2ff', '#2b4f9a'], centre: ['#2b4f9a', '#0a1440'], glow: '#7fb2ff99',
     tri: 'M40 30 L72 50 L40 70 Z', triFill: '#eef6ff', triStroke: 5,
   },
+  letterpop: {
+    rim: ['#fff1a8', '#f2b632', '#7a5200'], centre: ['#1d6b52', '#0b2a20'], glow: '#f2b63299',
+    tri: 'M40 30 L72 50 L40 70 Z', triFill: '#fff6d8', triStroke: 5,
+  },
 } as const
 
-export function PlayButton({ theme, size }: { theme: 'spellquest' | 'clock' | 'spacecat'; size?: string }) {
+export function PlayButton({ theme, size }: { theme: 'spellquest' | 'clock' | 'spacecat' | 'letterpop'; size?: string }) {
   const id = useId().replace(/:/g, '')
   const t = THEMES[theme]
   return (

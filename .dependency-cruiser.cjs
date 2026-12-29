@@ -16,8 +16,8 @@ module.exports = {
       name: 'logic-never-imports-ui',
       severity: 'error',
       comment: 'Pure logic must not import components or screens.',
-      from: { path: '^src/(spellquest/logic|clock/logic|spacecat/logic|spellquest/tower/logic|spellquest/english/logic)/', pathNot: TEST },
-      to: { path: ['^src/(spellquest|clock)/(components|screens)/', '^src/spacecat/(components|screens|canvas)/', '^src/components/', '^src/spellquest/tower/components/'] },
+      from: { path: '^src/(spellquest/logic|clock/logic|spacecat/logic|letterpop/logic|spellquest/tower/logic|spellquest/english/logic)/', pathNot: TEST },
+      to: { path: ['^src/(spellquest|clock)/(components|screens)/', '^src/spacecat/(components|screens|canvas)/', '^src/letterpop/(components|screens)/', '^src/components/', '^src/spellquest/tower/components/'] },
     },
     {
       name: 'shared-is-self-contained',
@@ -44,6 +44,28 @@ module.exports = {
         path: '^src/',
         pathNot: ['^src/(spacecat|shared)/', '^src/parent/(ParentArea\\.tsx|types\\.ts)$', '^src/spellquest/assets/', '^src/styles/'],
       },
+    },
+    {
+      name: 'letterpop-imports-only-shared-parent-and-the-english-course-data',
+      severity: 'error',
+      comment:
+        'Letter Pop imports itself, src/shared, the parent area (ParentArea and its types), the styles and, from the English course, ' +
+        'only what the letters need: its content (units, voice ids), its stroke data, its pictures and the stroke checker. No other game code.',
+      from: { path: '^src/letterpop/', pathNot: TEST },
+      to: {
+        path: '^src/',
+        pathNot: [
+          '^src/(letterpop|shared)/', '^src/parent/(ParentArea\\.tsx|types\\.ts)$', '^src/styles/',
+          '^src/spellquest/english/(content|data|assets)/', '^src/spellquest/logic/recognizer\\.ts$',
+        ],
+      },
+    },
+    {
+      name: 'letterpop-controller-imports-no-view',
+      severity: 'error',
+      comment: 'Letter Pop\'s play controller (controller.ts) imports no screen or component: usePlay.ts and the screens are its view.',
+      from: { path: '^src/letterpop/controller\\.ts$' },
+      to: { path: '^src/letterpop/(screens|components)/' },
     },
     {
       name: 'spacecat-controller-imports-no-view',
@@ -103,7 +125,7 @@ module.exports = {
         'The shared parent area (src/parent) reaches a game only through its declared src/<game>/parent/index.ts (the registry); ' +
         'the game screens it shows are lazy imports made by those files.',
       from: { path: '^src/parent/', pathNot: TEST },
-      to: { path: '^src/', pathNot: ['^src/parent/', '^src/shared/', '^src/(spellquest|spellquest/english|clock|lessons|spacecat)/parent/index\\.ts$'] },
+      to: { path: '^src/', pathNot: ['^src/parent/', '^src/shared/', '^src/(spellquest|spellquest/english|clock|lessons|spacecat|letterpop)/parent/index\\.ts$'] },
     },
     {
       name: 'game-parent-index-is-light',
@@ -112,7 +134,7 @@ module.exports = {
         'A game\'s parent/index.ts loads with the area on every page: no store (creating one writes its save), no audio (it builds ' +
         'a kit), no telemetry (an instance rewrites its log on pagehide). Its screens and its reset are modules of their own, ' +
         'loaded with import() (a dynamic import of the store itself would hide a static one: depcruise merges the two).',
-      from: { path: '^src/(spellquest|spellquest/english|clock|lessons|spacecat)/parent/index\\.ts$' },
+      from: { path: '^src/(spellquest|spellquest/english|clock|lessons|spacecat|letterpop)/parent/index\\.ts$' },
       to: {
         // the English kit is src/spellquest/english/audio.ts
         path: ['/store\\.ts$', '^src/stores/', '/audio/', '/audio\\.ts$', '/telemetry\\.ts$'],
@@ -179,6 +201,13 @@ module.exports = {
       comment: 'The home reads Space Cat only through its save format (the light read of the ship) and its pictures.',
       from: { path: '^src/components/home/', pathNot: TEST },
       to: { path: '^src/spacecat/', pathNot: ['^src/spacecat/saveFormat\\.ts$', '^src/spacecat/assets/img/'] },
+    },
+    {
+      name: 'home-into-letterpop-only-through-its-pictures',
+      severity: 'error',
+      comment: 'The home reads Letter Pop only for its pictures (the card reads no save).',
+      from: { path: '^src/components/home/', pathNot: TEST },
+      to: { path: '^src/letterpop/', pathNot: ['^src/letterpop/assets/img/'] },
     },
     {
       name: 'review-kit-is-host-and-game-free',
