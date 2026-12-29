@@ -39,3 +39,5 @@ means "magic", and this game has no magic).
   game can swap the two in place.
 - **Pounce (2026-12-29):** `cat-pounce-take.png`, the parent's pick. The head sits at the same place as in idle and happy.
   The left front paw reaches out to the left; the game can aim the pounce by rotating the sprite a little.
+- **Oops (2026-12-29):** `cat-oops-take.png`, the parent's pick. Same frame as idle; the paw over the mouth is the whole
+  expression, so the game needs no extra marks around the head.
