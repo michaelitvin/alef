@@ -1,0 +1,31 @@
+# Letter Pop: the wizard-hat cat (prompts for Gemini "nano banana")
+
+The helper is the clock workshop's cat (`src/clock/assets/img/cat-idle.webp`, `cat-happy.webp`) wearing the English
+course's green wizard hat. Rules: `docs/minigame-rules/art-generation.md` (one subject, flat background far from the
+subject's colours, no text, then remove the background and the specks). Attach `cat-idle.webp` as the style reference
+in every prompt below. Make the first pose, pick the take, then attach the chosen take too for the other poses.
+
+Common block (paste at the start of each prompt):
+
+> Use the attached cat as the exact style reference: chunky dark-brown outline, flat orange tabby cat with darker
+> orange stripes, cream belly and muzzle, pink inner ears, simple friendly face, soft flat colours with only slight
+> shading, children's sticker style. The same cat, the same proportions, the same line weight. Add a small pointed
+> wizard hat, deep forest green with a cream band and one small cream star, sitting between the ears and leaning
+> slightly back. One character only, full body, centred, with space around it. Background: one flat solid cyan
+> (#00FFFF), no gradient, no shadow on the ground, no floor, no props, no text, no letters, no emoji, no sparkles or
+> dots around the cat.
+
+1. **Idle.** The common block, then: "Standing on its hind legs, three-quarter view facing left like the reference,
+   front paws down, tail curved up, a calm smile, eyes open."
+2. **Happy.** "The same cat in the same pose, but joyful: eyes closed in happy arches, a big open smile, both front
+   paws raised, tail up."
+3. **Pounce.** "The same cat leaping to the left in a pounce, front paws stretched out ahead, body stretched, hat
+   tilted back, eyes wide and focused."
+4. **Oops.** "The same cat standing, one front paw over its mouth, eyes wide and surprised, ears slightly back, hat
+   crooked. No stars, no spirals."
+5. **Drawing.** "The same cat seen from the side kneeling, one front paw stretched forward to the left and held out
+   flat as if it were drawing on a board in front of it, concentrating, tongue not visible."
+
+Notes for the parent: ask for 4 takes of pose 1 and pick one before the rest. Keep the files as PNG with the
+background in place; I cut the cyan out. Do not let Gemini add a ground shadow, a hat with text, or a wand (a wand
+means "magic", and this game has no magic).
