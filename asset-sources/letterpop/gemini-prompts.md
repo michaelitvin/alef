@@ -41,3 +41,6 @@ means "magic", and this game has no magic).
   The left front paw reaches out to the left; the game can aim the pounce by rotating the sprite a little.
 - **Oops (2026-12-29):** `cat-oops-take.png`, the parent's pick. Same frame as idle; the paw over the mouth is the whole
   expression, so the game needs no extra marks around the head.
+- **Drawing (2026-12-29):** `cat-drawing-take.png`, the parent's pick. Seated side view with the left paw stretched out
+  flat; the head is a little lower and further left than in the other four, so the sprite is placed by its paw, not by its
+  head. All five takes are in place; the next step is to cut the cyan out.
