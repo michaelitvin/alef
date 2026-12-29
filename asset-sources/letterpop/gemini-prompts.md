@@ -37,3 +37,5 @@ means "magic", and this game has no magic).
   slightly more detailed coat. Keep all poses in the same chat with this image attached so the cat stays the same.
 - **Happy (2026-12-29):** `cat-happy-take.png`, the parent's pick. Same frame, size and position as the idle take, so the
   game can swap the two in place.
+- **Pounce (2026-12-29):** `cat-pounce-take.png`, the parent's pick. The head sits at the same place as in idle and happy.
+  The left front paw reaches out to the left; the game can aim the pounce by rotating the sprite a little.
