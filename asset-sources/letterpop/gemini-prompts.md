@@ -44,3 +44,9 @@ means "magic", and this game has no magic).
 - **Drawing (2026-12-29):** `cat-drawing-take.png`, the parent's pick. Seated side view with the left paw stretched out
   flat; the head is a little lower and further left than in the other four, so the sprite is placed by its paw, not by its
   head. All five takes are in place; the next step is to cut the cyan out.
+
+## Cut-out (2026-12-29)
+
+`asset-sources/letterpop/cutout.py` keys out the cyan (soft edge, cyan removed from the edge pixels) and crops all five
+takes to one common box, so the poses keep their places. Output: `src/letterpop/assets/img/cat-<pose>.webp`
+(521 x 640). Run it from the repository root (it reads the takes, and takes a path for a review sheet).
