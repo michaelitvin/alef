@@ -1,6 +1,7 @@
 // The spacing of a repeat: no fact comes back within a few rounds, and a mistake comes back later at growing, uneven gaps.
-import type { Mark } from './predict'
-import type { Rng } from '../../shared/adaptive'
+/** right, wrong, time-out */
+export type Mark = 'o' | 'x' | 't'
+import type { Rng } from './adaptive'
 
 /** the facts asked last that the save keeps (the newest last) */
 export const RECENT_FACTS = 6

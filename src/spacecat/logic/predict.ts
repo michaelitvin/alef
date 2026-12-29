@@ -1,10 +1,10 @@
 // The chance of a mistake on a sum, and the choice of the next one (aim: one mistake in five, shared/adaptive.ts).
 import { RECENT_KEEP, pickNearTarget, predictedMistakeRate, type Rng } from '../../shared/adaptive'
 import { isRareFact, type Item } from './facts'
-import { AVOID_LEVELS, avoidSet, dueRehearsal, type Spacing } from './spacing'
+import { AVOID_LEVELS, avoidSet, dueRehearsal, type Mark, type Spacing } from '../../shared/spacing'
 
-/** right, wrong, time-out */
-export type Mark = 'o' | 'x' | 't'
+/** right, wrong, time-out (shared/spacing.ts) */
+export type { Mark }
 export interface ItemStats { seen: number; wrong: number; timeout: number; recent: string; times: number[]; picks: Record<string, number> }
 
 /** the assumed mistake rate of a sum on the first rung, and of a sum on a rung that has just opened */

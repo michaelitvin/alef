@@ -1,7 +1,7 @@
 // Space Cat's save format: its key, its defaults and the light read of the chosen ship. No side effects (no store is
 // created), so the home card and the parent area can read it without writing.
 import { LADDER_START, type Ladder, type LadderSettings } from './logic/ladder/state'
-import type { Rehearsal } from './logic/spacing'
+import type { Rehearsal } from '../shared/spacing'
 import type { ItemStats } from './logic/predict'
 import type { Band } from './logic/rungs'
 import { SPEED_START, type FixedArrival, type SpeedState } from './logic/speed'
