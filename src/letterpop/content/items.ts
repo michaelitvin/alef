@@ -1,8 +1,8 @@
 // What Letter Pop teaches: the 26 letters (asked by NAME), the letter pairs that make one sound (asked by SOUND, a pair has
 // no name a child knows) and short sound sequences (a pair and a vowel: sha, che). Reused: the English course's sound units
 // and voice ids (src/spellquest/english/content). Data only, so a node script can read it.
-import { UNITS } from '../../spellquest/english/content/units'
-import { letterName, soundVoice } from '../../spellquest/english/content/voiceIds'
+import { UNITS } from '../../spellquest/english/content/units.ts'
+import { letterName, soundVoice } from '../../spellquest/english/content/voiceIds.ts'
 
 export type ItemKind = 'letter' | 'pair' | 'seq'
 

@@ -143,3 +143,27 @@ for a small first set).
 
 Letter -> picture word, building pairs from single letters, hidden-letter hunt, the catch-the-letters game, a slow-motion
 mode. (The parent held these on 2026-12-29.)
+
+## Build status (2026-12-29)
+
+The mockup (four screens, from the real parts) was approved by the parent the same day.
+
+Done, on `feature/letter-pop`:
+- The five cat sprites, cut out (`src/letterpop/assets/img/`).
+- `src/shared/spacing.ts`: the spacing rule moved out of Space Cat (a second game needs it).
+- `src/letterpop/content/items.ts`, `logic/` (order, state, pick, modes, rounds) with tests: 26 letters by name, 20 pairs by
+  sound, 15 sequences; the order of the groups; look-alikes held back; lower case first, upper after 4 known items; a mode
+  opens by what he knows; a streak of 10 opens a group.
+- `scripts/letterpop/make-stubs.ts` and 47 stub voice clips (BlueTTS, Tamar, English), listed in
+  `asset-sources/letterpop/STUBS.md`. **Not final: the voices must be generated and reviewed before release.**
+  A test checks that every id has a clip and that every stub is listed. It does not fail while stubs exist (that would stop
+  every deploy), so the merge PR must say it.
+
+To build, in this order (each is one task for one agent, with tests first):
+1. Save, store and save port (`alef-letterpop`), telemetry log, the controller (`PlayController`, on `Sleeper`).
+2. The canvas: balls that drift with their own timing, popping, geometry at every screen shape, the board for trace and draw,
+   the cards for memory and the merge for match.
+3. Screens (cover, play, pause, end), the demos, the audio on the shared kit, the cat's poses.
+4. The page entry (`letterpop/index.html`, `vite.config.ts`, staging prefix), the home card, the parent part
+   (`parent/index.ts`), `scripts/letterpop/analyse.ts`.
+5. Docs (README, GLOSSARY, the CLAUDE.md map), a dependency-cruiser rule, knip, `/verify` at phone and tablet size, the QA pass.
