@@ -29,3 +29,9 @@ Common block (paste at the start of each prompt):
 Notes for the parent: ask for 4 takes of pose 1 and pick one before the rest. Keep the files as PNG with the
 background in place; I cut the cyan out. Do not let Gemini add a ground shadow, a hat with text, or a wand (a wand
 means "magic", and this game has no magic).
+
+## Chosen takes
+
+- **Idle (2026-12-29):** `cat-idle-take.png`, the parent's pick among Gemini's takes of prompt 1, background still cyan
+  (not yet cut out). Differences from the clock cat to watch in the other poses: green eyes, a cream tail tip, a
+  slightly more detailed coat. Keep all poses in the same chat with this image attached so the cat stays the same.
