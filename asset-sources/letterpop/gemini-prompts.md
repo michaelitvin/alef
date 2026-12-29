@@ -35,3 +35,5 @@ means "magic", and this game has no magic).
 - **Idle (2026-12-29):** `cat-idle-take.png`, the parent's pick among Gemini's takes of prompt 1, background still cyan
   (not yet cut out). Differences from the clock cat to watch in the other poses: green eyes, a cream tail tip, a
   slightly more detailed coat. Keep all poses in the same chat with this image attached so the cat stays the same.
+- **Happy (2026-12-29):** `cat-happy-take.png`, the parent's pick. Same frame, size and position as the idle take, so the
+  game can swap the two in place.
