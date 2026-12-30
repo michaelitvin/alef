@@ -74,9 +74,9 @@ The pair sounds (snd-*) are respellings (see PAIR_TEXT in data/lines.ts) and are
 | `lp-pop-it` | Pop it! | a game line |
 | `lp-draw-the` | Draw the | a game line |
 | `lp-trace-the` | Trace the | a game line |
-| `lp-other-little` | Now pop the little ones. | a game line |
-| `lp-other-big` | Now pop the big ones. | a game line |
-| `lp-find-partner` | Find the pairs. | a game line |
+| `lp-other-small` | Now pop the small letters. | a game line |
+| `lp-other-capital` | Now pop the capital letters. | a game line |
+| `lp-find-pairs` | Find the pairs. | a game line |
 | `lp-big-little` | Big and little! | a game line |
 | `lp-flip` | Find two that match. | a game line |
 | `lp-yes-1` | Yes! | a game line |

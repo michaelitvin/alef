@@ -9,9 +9,9 @@ export function promptOf(r: Round): string[] {
     case 'popSound': return [r.voice]
     case 'trace': return ['lp-trace-the', r.voice]
     case 'draw': return ['lp-draw-the', r.voice]
-    case 'matchPairs': return ['lp-find-partner']
+    case 'matchPairs': return ['lp-find-pairs']
     case 'memory': return ['lp-flip']
-    case 'otherCase': return [r.voice, r.balls.find((b) => b.right)?.case === 'lower' ? 'lp-other-little' : 'lp-other-big']
+    case 'otherCase': return [r.voice, r.balls.find((b) => b.right)?.case === 'lower' ? 'lp-other-small' : 'lp-other-capital']
   }
 }
 
