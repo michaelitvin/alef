@@ -9,7 +9,6 @@ The pair sounds (snd-*) come from the English course.
 
 | File id | Spoken text | What it is |
 | --- | --- | --- |
-| `ln-a` | ay | the name of the letter A |
 | `ln-t` | tee | the name of the letter T |
 | `ln-v` | vee | the name of the letter V |
 | `ln-x` | ex | the name of the letter X |
