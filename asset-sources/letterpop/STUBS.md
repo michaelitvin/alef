@@ -4,16 +4,57 @@ Every clip below is a text-to-speech stub (BlueTTS, voice `tamar`, English), mad
 under the file name that the real take will use. **Before Letter Pop goes to production the voices must be generated and
 reviewed** (the review page, `docs/minigame-rules/asset-review.md`, and the rules in `voice-wording.md`,
 `voice-delivery.md`, `pronunciation.md`). When a real take replaces a stub, delete its row here; a test fails while a row is left.
-The letter names that the English course already recorded (ln-b, ln-d, ln-h, ln-m, ln-n, ln-p, ln-u, ln-w) are real and are not listed.
-The pair sounds (snd-*) come from the English course.
+Every voice of the game is here, in one voice, so that the game does not mix it with the English course's recordings.
+The pair sounds (snd-*) are respellings (see PAIR_TEXT in data/lines.ts) and are the first ones to listen to.
 
 | File id | Spoken text | What it is |
 | --- | --- | --- |
+| `ln-a` | ay | the name of the letter A |
+| `ln-b` | bee | the name of the letter B |
+| `ln-c` | c | the name of the letter C |
+| `ln-d` | dee | the name of the letter D |
+| `ln-e` | e | the name of the letter E |
+| `ln-f` | f | the name of the letter F |
+| `ln-g` | g | the name of the letter G |
+| `ln-h` | aitch | the name of the letter H |
+| `ln-i` | i | the name of the letter I |
+| `ln-j` | j | the name of the letter J |
+| `ln-k` | k | the name of the letter K |
+| `ln-l` | l | the name of the letter L |
+| `ln-m` | em | the name of the letter M |
+| `ln-n` | en | the name of the letter N |
+| `ln-o` | o | the name of the letter O |
+| `ln-p` | pee | the name of the letter P |
+| `ln-q` | q | the name of the letter Q |
+| `ln-r` | r | the name of the letter R |
+| `ln-s` | s | the name of the letter S |
 | `ln-t` | tee | the name of the letter T |
+| `ln-u` | you | the name of the letter U |
 | `ln-v` | vee | the name of the letter V |
+| `ln-w` | double you | the name of the letter W |
 | `ln-x` | ex | the name of the letter X |
 | `ln-y` | why | the name of the letter Y |
 | `ln-z` | zee | the name of the letter Z |
+| `snd-sh` | shh | the sound of the pair sh |
+| `snd-ch` | chuh | the sound of the pair ch |
+| `snd-th` | thuh | the sound of the pair th |
+| `snd-w` | wuh | the sound of the pair wh |
+| `snd-kw` | kwuh | the sound of the pair qu |
+| `snd-k` | kuh | the sound of the pair ck |
+| `snd-ng` | ung | the sound of the pair ng |
+| `snd-nk` | ink | the sound of the pair nk |
+| `snd-ee` | ee | the sound of the pair ee |
+| `snd-oo` | oo | the sound of the pair oo |
+| `snd-oh` | oh | the sound of the pair oa |
+| `snd-oh` | ow | the sound of the pair ow |
+| `snd-ow` | ow | the sound of the pair ou |
+| `snd-oy` | oy | the sound of the pair oi |
+| `snd-oy` | oy | the sound of the pair oy |
+| `snd-aw` | aw | the sound of the pair aw |
+| `snd-ay` | ay | the sound of the pair ai |
+| `snd-ay` | ay | the sound of the pair ay |
+| `snd-ee` | ee | the sound of the pair ea |
+| `snd-eye` | eye | the sound of the pair igh |
 | `sq-sha` | shah | the sound of the sequence sha |
 | `sq-she` | sheh | the sound of the sequence she |
 | `sq-shi` | shih | the sound of the sequence shi |
@@ -35,7 +76,7 @@ The pair sounds (snd-*) come from the English course.
 | `lp-trace-the` | Trace the | a game line |
 | `lp-other-little` | Now pop the little ones. | a game line |
 | `lp-other-big` | Now pop the big ones. | a game line |
-| `lp-find-partner` | Find its partner. | a game line |
+| `lp-find-partner` | Find the pairs. | a game line |
 | `lp-big-little` | Big and little! | a game line |
 | `lp-flip` | Find two that match. | a game line |
 | `lp-yes-1` | Yes! | a game line |

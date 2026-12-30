@@ -12,7 +12,7 @@ export const LINES: readonly Line[] = [
   { id: 'lp-trace-the', text: 'Trace the' },
   { id: 'lp-other-little', text: 'Now pop the little ones.' },
   { id: 'lp-other-big', text: 'Now pop the big ones.' },
-  { id: 'lp-find-partner', text: 'Find its partner.' },
+  { id: 'lp-find-partner', text: 'Find the pairs.' },
   { id: 'lp-big-little', text: 'Big and little!' },
   { id: 'lp-flip', text: 'Find two that match.' },
   { id: 'lp-yes-1', text: 'Yes!' },
@@ -26,6 +26,15 @@ export const LINES: readonly Line[] = [
 export const LETTER_NAME_TEXT: Record<string, string> = {
   a: 'ay', b: 'bee', c: 'see', d: 'dee', e: 'ee', f: 'eff', g: 'jee', h: 'aitch', i: 'eye', j: 'jay', k: 'kay', l: 'el', m: 'em',
   n: 'en', o: 'oh', p: 'pee', q: 'cue', r: 'ar', s: 'ess', t: 'tee', u: 'you', v: 'vee', w: 'double you', x: 'ex', y: 'why', z: 'zee',
+}
+
+/**
+ * How a TTS voice should say the sound of a pair (a respelling, not the letters). Best guesses: a text-to-speech voice cannot
+ * make a bare "sh" or "nk" well, so these are the ones to listen to first (tools/voice-editor).
+ */
+export const PAIR_TEXT: Record<string, string> = {
+  sh: 'shh', ch: 'chuh', th: 'thuh', wh: 'wuh', qu: 'kwuh', ck: 'kuh', ng: 'ung', nk: 'ink',
+  ee: 'ee', oo: 'oo', oa: 'oh', ow: 'ow', ou: 'ow', oi: 'oy', oy: 'oy', aw: 'aw', ai: 'ay', ay: 'ay', ea: 'ee', igh: 'eye',
 }
 
 /** How a TTS voice should say a sequence: the pair's sound, then the vowel's sound */

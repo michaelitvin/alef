@@ -13,11 +13,13 @@ import { pickTarget } from './logic/pick'
 import { praiseOf, promptOf } from './logic/prompts'
 import { makeRound, type Round } from './logic/rounds'
 import { ballSpeed } from './logic/speed'
-import { isKnown, predicted } from './logic/state'
+import { predicted } from './logic/state'
 import type { Mode } from './logic/types'
 import type { LetterPopSavePort } from './savePort'
 
 export const RUN_ROUNDS = 8
+/** the modes that play on the drifting field */
+const POP_MODES: readonly string[] = ['popName', 'popSound', 'otherCase']
 /** points: a round with no mistake, and a round with one */
 export const POINTS_CLEAN = 10, POINTS_HELPED = 5
 /** no right pop for this long: the right balls glow and the voice says "look again" */
@@ -53,6 +55,8 @@ export interface PlayView {
   /** pop rounds: the right balls popped; and the wrong ones, which burst */
   popped: string[]
   burst: string[]
+  /** the ball field's number: it stays the same while pop rounds follow each other (the balls that are left stay, new ones float in) */
+  fieldNo: number
   /** match rounds: the items whose two balls are joined */
   matched: string[]
   /** memory rounds */
@@ -78,7 +82,7 @@ export interface Deps {
   onEnd: (info: EndInfo) => void
 }
 
-const IDLE_VIEW: PlayView = { phase: 'between', paused: false, roundNo: 0, rounds: RUN_ROUNDS, points: 0, mood: 'idle', popped: [], burst: [], matched: [], cards: [], hint: false, wrongStrokes: 0, speed: 0.06 }
+const IDLE_VIEW: PlayView = { phase: 'between', paused: false, roundNo: 0, rounds: RUN_ROUNDS, points: 0, mood: 'idle', popped: [], burst: [], fieldNo: 0, matched: [], cards: [], hint: false, wrongStrokes: 0, speed: 0.06 }
 
 export class PlayController {
   private view: PlayView = IDLE_VIEW
@@ -96,6 +100,7 @@ export class PlayController {
   private open: string[] = []
   private busyFlip = false
   private runNo = 0
+  private serial = 0
 
   constructor(private d: Deps) {}
 
@@ -123,7 +128,11 @@ export class PlayController {
     const id = pickTarget(s, this.d.rng, (x) => modesFor(s, x).length > 0)
     const mode = chooseMode(s, id, this.d.rng, this.mode)
     this.mode = mode
-    const round = makeRound(s, mode, id, this.d.rng)
+    // a pop round that follows a pop round keeps the balls that are still on the field and only adds the missing ones
+    const prev = this.view.round
+    const keeps = !!prev && POP_MODES.includes(prev.mode) && POP_MODES.includes(mode)
+    const carry = keeps ? prev.balls.filter((b) => !this.view.popped.includes(b.key) && !this.view.burst.includes(b.key)) : []
+    const round = makeRound(s, mode, id, this.d.rng, carry, ++this.serial)
     this.mistakes = 0
     this.helped = false
     this.tapped = undefined
@@ -132,7 +141,7 @@ export class PlayController {
     this.roundStart = this.d.sleeper.now()
     const writing = mode === 'trace' || mode === 'draw'
     this.set({
-      phase: 'play', round, roundNo: this.view.roundNo + 1, mood: writing ? 'drawing' : 'idle', popped: [], burst: [], matched: [], hint: false, wrongStrokes: 0,
+      phase: 'play', round, roundNo: this.view.roundNo + 1, fieldNo: keeps ? this.view.fieldNo : this.view.fieldNo + 1, mood: writing ? 'drawing' : 'idle', popped: [], burst: [], matched: [], hint: false, wrongStrokes: 0,
       cards: mode === 'memory' ? round.balls.map((b) => ({ key: b.key, item: b.item, text: b.text, state: 'down' as const })) : [],
       speed: ballSpeed(predicted(s, id), writing),
     })
@@ -266,7 +275,6 @@ export class PlayController {
     this.clearTimers()
     this.set({ phase: 'between' })
     const ms = this.d.sleeper.now() - this.roundStart
-    const wasKnown = isKnown(this.d.save.get(), r.target)
     this.d.save.answer(r.target, mark, { tapped: this.tapped, mode: r.mode, rng: this.d.rng })
     this.d.track('round', { item: r.target, mode: r.mode, result: mark === 'o' ? 'right' : mark === 't' ? 'timeout' : 'wrong', ms, mistakes: this.mistakes, helped: this.helped, ...(this.tapped ? { tapped: this.tapped } : {}) })
     if (mark === 't') {
@@ -276,7 +284,7 @@ export class PlayController {
       if (mark === 'o') this.right++
       const points = this.view.points + (mark === 'o' ? POINTS_CLEAN : POINTS_HELPED)
       this.set({ points, mood: 'happy' })
-      await this.d.audio.sayAfterSfx(this.d.audio.playSfx('win'), mark === 'o' ? praiseOf(r, wasKnown, this.d.rng) : [r.voice], () => this.still(my))
+      await this.d.audio.sayAfterSfx(this.d.audio.playSfx('win'), praiseOf(this.d.rng), () => this.still(my))
     }
     if (!this.still(my)) return
     await this.d.audio.quiet()

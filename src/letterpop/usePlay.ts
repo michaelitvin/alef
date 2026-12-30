@@ -18,7 +18,7 @@ export interface UsePlayOpts {
 }
 
 const noSub = () => () => {}
-const WAITING: PlayView = { phase: 'between', paused: false, roundNo: 0, rounds: 0, points: 0, mood: 'idle', popped: [], burst: [], matched: [], cards: [], hint: false, wrongStrokes: 0, speed: 0.06 }
+const WAITING: PlayView = { phase: 'between', paused: false, roundNo: 0, rounds: 0, points: 0, mood: 'idle', popped: [], burst: [], fieldNo: 0, matched: [], cards: [], hint: false, wrongStrokes: 0, speed: 0.06 }
 
 export function usePlay(o: UsePlayOpts) {
   const opts = useRef(o)

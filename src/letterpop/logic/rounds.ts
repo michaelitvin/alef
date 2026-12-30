@@ -33,7 +33,7 @@ export interface MemoryRound { mode: 'memory'; target: string; voice: string; it
 export type Round = PopRound | MatchRound | MemoryRound
 
 /** right balls and wrong balls of a pop round */
-export const RIGHT_BALLS = 2, WRONG_BALLS = 3
+export const RIGHT_BALLS = 3, WRONG_BALLS = 3
 /** pairs of a match round, and of a memory round: the target and this many more at most */
 export const MATCH_PAIRS_MAX = 3, MEMORY_PAIRS_MAX = 6
 
@@ -56,28 +56,40 @@ function shuffle<T>(rng: Rng, xs: T[]): T[] {
 /** the case of a ball: lower only until upper case opens, then either */
 const caseFor = (s: LetterPopState, rng: Rng): Case => (upperOpen(s) ? pick(rng, ['lower', 'upper'] as const) : 'lower')
 
-export function makeRound(s: LetterPopState, mode: Mode, target: string, rng: Rng): Round {
+/**
+ * `carry`: the balls of the last pop round that are still on the field (not popped, not burst). A pop round keeps them where
+ * they are and only adds what is missing, so the field never empties and refills at once. `serial` makes the new keys unique
+ * (a kept ball keeps its key). A kept ball that is right for the new target counts as right.
+ */
+export function makeRound(s: LetterPopState, mode: Mode, target: string, rng: Rng, carry: readonly Ball[] = [], serial = 0): Round {
   const it = itemOf(target)
   const ball = (key: string, item: string, c: Case, right: boolean): Ball => ({ key, item, text: textOf(item, c), case: c, right })
+  const fresh = (k: string) => `n${serial}${k}`
 
   if (mode === 'popName' || mode === 'popSound') {
-    const balls: Ball[] = []
-    for (let i = 0; i < RIGHT_BALLS; i++) balls.push(ball(`r${i}`, target, caseFor(s, rng), true))
-    distractors(s, target, WRONG_BALLS, rng).forEach((d, i) => balls.push(ball(`w${i}`, d, caseFor(s, rng), false)))
-    return { mode, target, voice: it.voice, balls: shuffle(rng, balls) }
+    const kept = carry.map((b): Ball => ({ ...b, right: b.item === target }))
+    const balls: Ball[] = [...kept]
+    for (let i = kept.filter((b) => b.right).length; i < RIGHT_BALLS; i++) balls.push(ball(fresh(`r${i}`), target, caseFor(s, rng), true))
+    const have = new Set(kept.filter((b) => !b.right).map((b) => b.item))
+    const need = WRONG_BALLS - have.size
+    if (need > 0) distractors(s, target, WRONG_BALLS, rng).filter((d) => !have.has(d)).slice(0, need).forEach((d, i) => balls.push(ball(fresh(`w${i}`), d, caseFor(s, rng), false)))
+    return { mode, target, voice: it.voice, balls }
   }
 
   if (mode === 'otherCase') {
     const shownCase: Case = upperOpen(s) ? pick(rng, ['lower', 'upper'] as const) : 'lower'
     const c = other(shownCase)
-    const balls: Ball[] = []
-    for (let i = 0; i < RIGHT_BALLS; i++) balls.push(ball(`r${i}`, target, c, true))
-    const wrongs = distractors(s, target, WRONG_BALLS - 1, rng)
-    wrongs.forEach((d, i) => balls.push(ball(`w${i}`, d, c, false)))
+    // a kept ball is right only if it is the target in the case that he must pop
+    const kept = carry.map((b): Ball => ({ ...b, right: b.item === target && b.case === c }))
+    const balls: Ball[] = [...kept]
+    for (let i = kept.filter((b) => b.right).length; i < RIGHT_BALLS; i++) balls.push(ball(fresh(`r${i}`), target, c, true))
+    const wrongKept = kept.filter((b) => !b.right)
+    const have = new Set(wrongKept.map((b) => `${b.item}${b.case}`))
+    let need = WRONG_BALLS - wrongKept.length
     // the same letter in the shown case is a test of "the other case": only for a letter that he already knows
-    if (isKnown(s, target)) balls.push(ball('same', target, shownCase, false))
-    else if (wrongs.length < WRONG_BALLS) balls.push(...distractors(s, target, WRONG_BALLS, rng).slice(wrongs.length).map((d, i) => ball(`x${i}`, d, c, false)))
-    return { mode, target, voice: it.voice, shown: { item: target, text: textOf(target, shownCase), case: shownCase }, balls: shuffle(rng, balls) }
+    if (need > 0 && isKnown(s, target) && !have.has(`${target}${shownCase}`)) { balls.push(ball(fresh('same'), target, shownCase, false)); need-- }
+    if (need > 0) distractors(s, target, WRONG_BALLS, rng).filter((d) => !have.has(`${d}${c}`)).slice(0, need).forEach((d, i) => balls.push(ball(fresh(`w${i}`), d, c, false)))
+    return { mode, target, voice: it.voice, shown: { item: target, text: textOf(target, shownCase), case: shownCase }, balls }
   }
 
   if (mode === 'trace' || mode === 'draw') {

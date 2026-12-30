@@ -125,6 +125,20 @@ describe('the rounds', () => {
     expect(r.balls.filter((b) => b.item === 'a' && !b.right)).toHaveLength(0)
     expect(new Set(r.balls.map((b) => b.key)).size).toBe(r.balls.length)
   })
+  it('keeps the balls that are left, makes a kept ball of the new target right, and adds only what is missing', () => {
+    const first = makeRound(s, 'popName', 'a', seeded(1))
+    // the right balls are popped; the wrong ones stay
+    const left = first.balls.filter((b) => !b.right)
+    const next = makeRound(s, 'popName', left[0].item, seeded(5), left, 1)
+    for (const b of left) expect(next.balls.find((x) => x.key === b.key)?.item).toBe(b.item)
+    expect(next.balls.find((x) => x.key === left[0].key)?.right).toBe(true)
+    expect(next.balls.filter((b) => b.right)).toHaveLength(RIGHT_BALLS)
+    expect(next.balls.filter((b) => !b.right).length).toBeLessThanOrEqual(3)
+    expect(new Set(next.balls.map((b) => b.key)).size).toBe(next.balls.length)
+    // the next round after that does not reuse a new key
+    const third = makeRound(s, 'popName', 'm', seeded(6), next.balls.filter((b) => !b.right), 2)
+    expect(new Set(third.balls.map((b) => b.key)).size).toBe(third.balls.length)
+  })
   it('shows lower case only until upper case opens', () => {
     const young = knowing(['a', 'm'])
     const r = makeRound(young, 'popName', 'a', seeded(1))

@@ -15,8 +15,7 @@ export function promptOf(r: Round): string[] {
   }
 }
 
-/** after a right round: a short yes; for a letter that is still new to him, the name again too */
-export function praiseOf(r: Round, confident: boolean, rng: Rng): string[] {
-  const yes = `lp-yes-${1 + Math.floor(rng() * 3)}`
-  return confident || r.mode === 'matchPairs' || r.mode === 'memory' ? [yes] : [yes, r.voice]
+/** after a finished round (a right one, or one that he needed help with): a short yes, picked at random, and nothing more: the child moves on (the parent: no need to say the name again) */
+export function praiseOf(rng: Rng): string[] {
+  return [`lp-yes-${1 + Math.floor(rng() * 3)}`]
 }

@@ -17,7 +17,7 @@ const kit = createGameAudio<SfxName, 'none'>({
   musicVol: 0.3,
   duckVol: 0.1,
   musicFadeInMs: 600,
-  gapMs: 120,
+  gapMs: 20,
   lineTimeoutMs: 9000,
   sfxTimeoutMs: 4000,
 })

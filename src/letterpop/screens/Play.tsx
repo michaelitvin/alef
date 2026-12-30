@@ -76,7 +76,7 @@ function PlayBody({ view, P, vp, ctl }: { view: PlayView; P: Places; vp: { w: nu
       )}
       {(r.mode === 'popName' || r.mode === 'popSound' || r.mode === 'otherCase' || writing) && (
         <div className="lp-area" style={place(P.field)}>
-          <BallField balls={r.balls} roundNo={view.roundNo} speed={view.speed} paused={view.paused} popped={view.popped} burst={view.burst} hint={view.hint}
+          <BallField balls={r.balls} fieldNo={view.fieldNo} speed={view.speed} paused={view.paused} popped={view.popped} burst={view.burst} hint={view.hint}
             width={P.field.w} height={P.field.h} onPop={(k) => { if (!writing) ctl.pop(k) }} />
         </div>
       )}

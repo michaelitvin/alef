@@ -5,15 +5,17 @@
 //   node scripts/letterpop/make-stubs.ts [--url http://localhost:8000] [--voice tamar] [--force] [--dry-run]
 //
 // Needs the server running (BlueTTS: `uv run python examples/openai_server.py --bundle bluev3_onnx --port 8000`) and ffmpeg.
-// Letter names that the English course already has (src/spellquest/english/assets/audio/voice/ln-*.mp3) are real clips: no stub.
+// Every voice of the game is made here, so the game has one voice (the English course's own recordings are not used).
 // Plain Node: erasable TypeScript only.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ITEMS } from '../../src/letterpop/content/items.ts'
-import { LETTER_NAME_TEXT, LINES, SEQ_TEXT } from '../../src/letterpop/data/lines.ts'
+import { LETTER_NAME_TEXT, LINES, PAIR_TEXT, SEQ_TEXT } from '../../src/letterpop/data/lines.ts'
 
+// cut the silence before and after the speech (the server pads each clip with about 0.7 s)
+const TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse'
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..')
 const arg = (name: string, dflt: string): string => {
   const i = process.argv.indexOf(name)
@@ -24,28 +26,28 @@ const voice = arg('--voice', 'tamar')
 const force = process.argv.includes('--force')
 const dry = process.argv.includes('--dry-run')
 
-const englishVoice = join(root, 'src/spellquest/english/assets/audio/voice')
 const outDir = join(root, 'src/letterpop/assets/audio/voice')
 const stubsFile = join(root, 'asset-sources/letterpop/STUBS.md')
+// texts that the parent typed in the voice editor win over the ones in data/lines.ts
+const savedTexts: Record<string, string> = existsSync(join(root, 'asset-sources/voice-editor/texts.json'))
+  ? (JSON.parse(readFileSync(join(root, 'asset-sources/voice-editor/texts.json'), 'utf8')) as Record<string, string>)
+  : {}
+const savedText = (id: string): string | undefined => savedTexts[`src/letterpop/assets/audio/voice/${id}.mp3`]
 
 interface Job { id: string; text: string; why: string }
 const jobs: Job[] = []
-const missing: string[] = []
 
+// every voice of the game is made here, in one voice (the English course's own recordings are another voice, and the game
+// would mix them): the letter names, the sounds of the pairs, the sequences and the lines
 for (const it of ITEMS) {
-  if (it.kind === 'letter') {
-    if (existsSync(join(englishVoice, it.voice + '.mp3'))) continue // a real clip of the English course
-    jobs.push({ id: it.voice, text: LETTER_NAME_TEXT[it.id], why: `the name of the letter ${it.upper}` })
-  } else if (it.kind === 'seq') {
-    jobs.push({ id: it.voice, text: SEQ_TEXT[it.id], why: `the sound of the sequence ${it.lower}` })
-  } else if (!existsSync(join(englishVoice, it.voice + '.mp3'))) {
-    missing.push(it.voice) // a pair's sound comes from the course: it must exist
-  }
+  if (it.kind === 'letter') jobs.push({ id: it.voice, text: savedText(it.voice) ?? LETTER_NAME_TEXT[it.id], why: `the name of the letter ${it.upper}` })
+  else if (it.kind === 'pair') jobs.push({ id: it.voice, text: savedText(it.voice) ?? PAIR_TEXT[it.id], why: `the sound of the pair ${it.lower}` })
+  else jobs.push({ id: it.voice, text: savedText(it.voice) ?? SEQ_TEXT[it.id], why: `the sound of the sequence ${it.lower}` })
 }
-for (const l of LINES) jobs.push({ id: l.id, text: l.text, why: 'a game line' })
-
-if (missing.length) {
-  console.error('the English course has no clip for: ' + missing.join(', '))
+for (const l of LINES) jobs.push({ id: l.id, text: savedText(l.id) ?? l.text, why: 'a game line' })
+const missingText = jobs.filter((j) => !j.text).map((j) => j.id)
+if (missingText.length) {
+  console.error('no text for: ' + missingText.join(', '))
   process.exit(1)
 }
 console.log(`${jobs.length} stubs to make (voice ${voice}, ${url})`)
@@ -70,7 +72,7 @@ for (const j of jobs) {
   if (!res.ok) throw new Error(`${j.id}: the TTS server answered ${res.status} ${await res.text()}`)
   const wav = mp3.replace(/\.mp3$/, '.wav')
   writeFileSync(wav, Buffer.from(await res.arrayBuffer()))
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wav, '-codec:a', 'libmp3lame', '-q:a', '4', mp3])
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', wav, '-af', TRIM, '-codec:a', 'libmp3lame', '-q:a', '4', mp3])
   rmSync(wav)
   done.push(j)
   console.log('  made ' + j.id)
@@ -84,8 +86,8 @@ Every clip below is a text-to-speech stub (BlueTTS, voice \`${voice}\`, English)
 under the file name that the real take will use. **Before Letter Pop goes to production the voices must be generated and
 reviewed** (the review page, \`docs/minigame-rules/asset-review.md\`, and the rules in \`voice-wording.md\`,
 \`voice-delivery.md\`, \`pronunciation.md\`). When a real take replaces a stub, delete its row here; a test fails while a row is left.
-The letter names that the English course already recorded (ln-b, ln-d, ln-h, ln-m, ln-n, ln-p, ln-u, ln-w) are real and are not listed.
-The pair sounds (snd-*) come from the English course.
+Every voice of the game is here, in one voice, so that the game does not mix it with the English course's recordings.
+The pair sounds (snd-*) are respellings (see PAIR_TEXT in data/lines.ts) and are the first ones to listen to.
 
 | File id | Spoken text | What it is |
 | --- | --- | --- |
