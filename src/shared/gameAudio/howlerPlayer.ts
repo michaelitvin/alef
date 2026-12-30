@@ -69,7 +69,7 @@ export function playOnce(h: Howl, rate: number, timeout: number, onPlay?: (id: n
  */
 export function unlockAudio() {
   const ctx = (Howler as unknown as { ctx?: AudioContext }).ctx
-  if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {})
+  if (ctx && ctx.state === 'suspended') void Promise.resolve(ctx.resume()).catch(() => {})
 }
 
 /** The real player: Howler, with the Howl cache above. Voice and effects play once (`playOnce`); music waits for its
