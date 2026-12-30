@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Voice editor</title>
+<style>
+  body { font: 15px system-ui, sans-serif; margin: 0; background: #14181f; color: #e8ecf2; }
+  header { position: sticky; top: 0; background: #1d2430; padding: 10px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; z-index: 2; border-bottom: 1px solid #333c4d; }
+  select, input, button, textarea { font: inherit; border-radius: 6px; border: 1px solid #44506a; background: #0f1319; color: inherit; padding: 6px 10px; }
+  button { cursor: pointer; background: #2b3650; } button:hover { background: #38466b; }
+  button.go { background: #2e6b4a; } button.bad { background: #6b2e3a; }
+  main { padding: 12px 16px; display: grid; gap: 10px; }
+  .row { background: #1d2430; border: 1px solid #333c4d; border-radius: 10px; padding: 10px 14px; display: grid; grid-template-columns: 150px 1fr; gap: 8px 14px; align-items: start; }
+  .row.stub { border-left: 5px solid #d9a441; } .row.edited { border-left: 5px solid #4aa36b; }
+  .name { font: 600 16px ui-monospace, monospace; } .meta { color: #8b97ad; font-size: 12px; margin-top: 4px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  textarea { width: 100%; box-sizing: border-box; min-width: 260px; min-height: 36px; resize: vertical; flex: 1; }
+  .take { background: #101a14; border: 1px dashed #4aa36b; border-radius: 8px; padding: 8px; display: none; gap: 8px; align-items: center; margin-top: 6px; }
+  .take.on { display: flex; } .msg { color: #e0b96a; font-size: 13px; }
+  .drop { border: 1px dashed #5b6a8a; border-radius: 8px; padding: 6px 10px; color: #9aa6bd; }
+  .drop.over { background: #26324a; }
+</style>
+</head>
+<body>
+<header>
+  <label>Folder <select id="folder"></select></label>
+  <input id="filter" placeholder="filter by name or text" size="24" />
+  <label><input type="checkbox" id="onlyStubs" /> only stubs</label>
+  <label>Voice <input id="voice" size="8" /></label>
+  <label>Language <select id="lang"><option>en</option><option>he</option></select></label>
+  <span id="count" class="meta"></span>
+</header>
+<main id="list"></main>
+<script>
+const $ = (s) => document.querySelector(s)
+const j = async (url, opt) => { const r = await fetch(url, opt); const d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); return d }
+let files = []
+let current = null // the one audio element that plays: starting one stops the other
+function play(src) { if (current) current.pause(); current = new Audio(src); current.play(); return current }
+
+async function init() {
+  const cfg = await j('/api/config'); $('#voice').value = cfg.voice
+  const folders = await j('/api/folders')
+  $('#folder').innerHTML = folders.map((f) => `<option value="${f.folder}">${f.folder} (${f.n})</option>`).join('')
+  const lp = folders.find((f) => f.folder.includes('letterpop')); if (lp) $('#folder').value = lp.folder
+  await load()
+}
+async function load() { files = await j('/api/files?folder=' + encodeURIComponent($('#folder').value)); render() }
+function render() {
+  const q = $('#filter').value.toLowerCase(), only = $('#onlyStubs').checked
+  const shown = files.filter((f) => (!only || f.stub) && (f.id.toLowerCase().includes(q) || f.text.toLowerCase().includes(q)))
+  $('#count').textContent = `${shown.length} of ${files.length}`
+  $('#list').replaceChildren(...shown.map(row))
+}
+function row(f) {
+  const el = document.createElement('div')
+  el.className = 'row' + (f.stub ? ' stub' : f.edited ? ' edited' : '')
+  el.innerHTML = `<div><div class="name"></div><div class="meta"></div></div><div>
+    <div class="tools"><button data-a="play">Play current</button><textarea rows="1" placeholder="text to send to the text-to-speech server"></textarea>
+      <button class="go" data-a="gen">Make take</button><span class="drop" data-a="drop">or drop / <label style="cursor:pointer;text-decoration:underline">choose<input type="file" accept="audio/*" hidden></label> an mp3 or wav</span></div>
+    <div class="take"><button data-a="ptake">Play take</button><button class="go" data-a="accept">Accept: replace the file</button><button class="bad" data-a="drop">Discard</button><span class="msg"></span></div>
+    <div class="msg" data-m></div></div>`
+  el.querySelector('.name').textContent = f.id
+  el.querySelector('.meta').textContent = `${f.kb} KB${f.stub ? ' · stub' : f.edited ? ' · new take accepted' : ''}`
+  const ta = el.querySelector('textarea'); ta.value = f.text
+  const take = el.querySelector('.take'), msg = el.querySelector('[data-m]'), tmsg = take.querySelector('.msg')
+  let cand = null, source = null
+  const say = (t) => { msg.textContent = t }
+  const offer = (c, s) => { cand = c; source = s; take.classList.add('on'); tmsg.textContent = s === 'tts' ? 'new take from the text above' : 'your file'; play('/cand/' + c + '.mp3') }
+  const upload = async (file) => { say('converting…'); try { const r = await j('/api/upload?name=' + encodeURIComponent(file.name), { method: 'POST', body: file }); say(''); offer(r.cand, 'file') } catch (e) { say(e.message) } }
+  el.querySelector('[data-a=play]').onclick = () => play('/media?file=' + encodeURIComponent(f.file) + '&t=' + Date.now())
+  el.querySelector('[data-a=gen]').onclick = async () => {
+    say('making…')
+    try { const r = await j('/api/generate', { method: 'POST', body: JSON.stringify({ text: ta.value, voice: $('#voice').value, language: $('#lang').value }) }); say(''); offer(r.cand, 'tts') } catch (e) { say(e.message) }
+  }
+  el.querySelector('[data-a=ptake]').onclick = () => play('/cand/' + cand + '.mp3')
+  take.querySelector('.bad').onclick = () => { cand = null; take.classList.remove('on') }
+  take.querySelector('[data-a=accept]').onclick = async () => {
+    try {
+      const r = await j('/api/accept', { method: 'POST', body: JSON.stringify({ file: f.file, cand, text: ta.value, source, voice: $('#voice').value, language: $('#lang').value }) })
+      take.classList.remove('on'); say('replaced. the old file is kept at ' + r.backup); f.edited = true; f.stub = false; f.text = ta.value
+      el.className = 'row edited'
+    } catch (e) { say(e.message) }
+  }
+  const drop = el.querySelector('span.drop')
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over') }
+  drop.ondragleave = () => drop.classList.remove('over')
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]) }
+  drop.querySelector('input').onchange = (e) => { if (e.target.files[0]) upload(e.target.files[0]) }
+  return el
+}
+$('#folder').onchange = load; $('#filter').oninput = render; $('#onlyStubs').onchange = render
+init().catch((e) => { document.body.append(e.message) })
+</script>
+</body>
+</html>
