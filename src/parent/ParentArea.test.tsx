@@ -39,8 +39,8 @@ describe('the parent area', () => {
     } finally { vi.unstubAllGlobals(); resetPersistRequestForTest() }
   })
 
-  it('every game registers its part; the registry knows Spell Quest, the clock, Space Cat, the lessons and English', () => {
-    expect(GAMES.map((g) => g.id)).toEqual(['spellquest-he', 'clock', 'spacecat', 'lessons', 'spellquest-en'])
+  it('every game registers its part; the registry knows Spell Quest, the clock, Space Cat, Letter Pop, the lessons and English', () => {
+    expect(GAMES.map((g) => g.id)).toEqual(['spellquest-he', 'clock', 'spacecat', 'letterpop', 'lessons', 'spellquest-en'])
   })
 
   it('progress: each game\'s line and top mix-ups come from its raw save, and no other game\'s save is written', async () => {

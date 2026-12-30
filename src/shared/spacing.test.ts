@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Rng } from '../../shared/adaptive'
-import { itemsOfRung } from './facts'
-import { pickNext } from './predict'
+import type { Rng } from './adaptive'
+import { itemsOfRung } from '../spacecat/logic/facts'
+import { pickNext } from '../spacecat/logic/predict'
 import {
   AVOID_LEVELS, GAP_FIRST, GAP_SECOND, MAX_REHEARSALS, NO_REPEAT, OVERDUE_DROP, RECENT_FACTS, SPACING_START, afterRound, avoidSet, dueRehearsal, type Spacing,
 } from './spacing'

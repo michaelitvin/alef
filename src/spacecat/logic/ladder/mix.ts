@@ -3,7 +3,7 @@
 import type { Rng } from '../../../shared/adaptive'
 import { itemById, itemsOfRung, variantsOf, type Item, type SumItem } from '../facts'
 import { SAMPLE_MAX, avoidedOf, freeOf, pickNext, predictOf, samplePool, statsMap, type ItemStats, type LastCtx } from '../predict'
-import { isDue } from '../spacing'
+import { isDue } from '../../../shared/spacing'
 import { RUNGS, rungDef, type RungId } from '../rungs'
 import { earnedOffered, frontier, inRange, isEarned, isOn } from './frontier'
 import { statusOf, type Ladder, type LadderSettings, type Part } from './state'

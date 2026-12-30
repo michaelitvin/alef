@@ -4,13 +4,14 @@ import { spellQuestParent } from '../spellquest/parent'
 import { clockParent } from '../clock/parent'
 import { lessonsParent } from '../lessons/parent'
 import { spaceCatParent } from '../spacecat/parent'
+import { letterPopParent } from '../letterpop/parent'
 import { ENGLISH_PARENTS } from '../spellquest/english/parent'
 import { readSaveValue } from '../shared/keyMigration'
 import { registerTelemetryLogs } from '../shared/telemetry'
 import type { GameId, GameParent } from './types'
 
 /** English Spell Quest only where it can be opened (production lists no English section) */
-export const GAMES: readonly GameParent[] = [spellQuestParent, clockParent, spaceCatParent, lessonsParent, ...ENGLISH_PARENTS]
+export const GAMES: readonly GameParent[] = [spellQuestParent, clockParent, spaceCatParent, letterPopParent, lessonsParent, ...ENGLISH_PARENTS]
 
 // Core seals, folds and evicts every game's log, so it must know them all on every page (each game page loads this).
 registerTelemetryLogs(GAMES.flatMap((g) => g.logs ?? []))

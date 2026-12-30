@@ -62,10 +62,14 @@ export function playOnce(h: Howl, rate: number, timeout: number, onPlay?: (id: n
   })
 }
 
-/** Call inside a user tap: resumes the AudioContext (autoplay policies). */
+/**
+ * Call inside a user tap: resumes the AudioContext (autoplay policies). On a 48 kHz device Howler closes this context and
+ * makes a new one when the page's first sound file is created (Howler._unlockAudio); a resume that is still pending then
+ * rejects ("AudioContext is closed"), which is harmless: the new context resumes on its own unlock.
+ */
 export function unlockAudio() {
   const ctx = (Howler as unknown as { ctx?: AudioContext }).ctx
-  if (ctx && ctx.state === 'suspended') void ctx.resume()
+  if (ctx && ctx.state === 'suspended') void Promise.resolve(ctx.resume()).catch(() => {})
 }
 
 /** The real player: Howler, with the Howl cache above. Voice and effects play once (`playOnce`); music waits for its

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isRareFact } from '../facts'
 import type { ItemStats } from '../predict'
-import { NO_REPEAT, SPACING_START, afterRound, type Spacing } from '../spacing'
+import { NO_REPEAT, SPACING_START, afterRound, type Spacing } from '../../../shared/spacing'
 import { RUNGS, type RungId } from '../rungs'
 import { MIX, REVIEW_VARIANT_SHARE, SURE_RATE, TOP_RUNGS, TOP_SHARE, VARIANT_MAX_WITHOUT_MISSING100, belowOf, choosePractice, variantsFor } from './mix'
 import type { Ladder, LadderSettings, Part } from './state'

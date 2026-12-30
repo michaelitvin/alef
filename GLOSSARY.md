@@ -28,6 +28,9 @@ _Avoid_: English path (a path is the home's row of stations), English course (th
 A separate game about reading an analogue clock, played as a workday of customers.
 _Avoid_: clock app
 
+**Letter Pop**:
+The English letters game: a cat with a wizard hat names a letter, a pair (sh, ea) or a sequence (sha); he pops, draws, matches or flips it. It teaches the letter names. A *group* is a set of items that open together; the order is adaptive.
+
 **Space Cat**:
 A separate game of flying sums: the cat's ship steers to the planet with the right number. Adapted by permission from
 Igor's *Space Cat Math*.
