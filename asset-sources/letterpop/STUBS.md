@@ -10,18 +10,6 @@ The pair sounds (snd-*) come from the English course.
 | File id | Spoken text | What it is |
 | --- | --- | --- |
 | `ln-a` | ay | the name of the letter A |
-| `ln-c` | see | the name of the letter C |
-| `ln-e` | ee | the name of the letter E |
-| `ln-f` | eff | the name of the letter F |
-| `ln-g` | jee | the name of the letter G |
-| `ln-i` | eye | the name of the letter I |
-| `ln-j` | jay | the name of the letter J |
-| `ln-k` | kay | the name of the letter K |
-| `ln-l` | el | the name of the letter L |
-| `ln-o` | oh | the name of the letter O |
-| `ln-q` | cue | the name of the letter Q |
-| `ln-r` | ar | the name of the letter R |
-| `ln-s` | ess | the name of the letter S |
 | `ln-t` | tee | the name of the letter T |
 | `ln-v` | vee | the name of the letter V |
 | `ln-x` | ex | the name of the letter X |
